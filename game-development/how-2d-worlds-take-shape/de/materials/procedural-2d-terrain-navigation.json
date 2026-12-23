@@ -1,0 +1,197 @@
+{
+  "Die Insel mit der Lücke": {
+    "sections": [
+      "Ein Spiel, das auf kariertes Papier passt",
+      "Drei Karten für denselben Ort"
+    ],
+    "sources": [
+      [
+        "Togelius u. a.",
+        "Procedural Content Generation · Introduction",
+        "https://www.pcgbook.com/chapter01.pdf"
+      ]
+    ]
+  },
+  "Wo der Zufall wohnt": {
+    "sections": [
+      "Was ein Seed tatsächlich festlegt",
+      "Warum der Spielstand mehr als eine Zahl braucht"
+    ],
+    "sources": [
+      [
+        "MDN",
+        "Math.imul()",
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/imul"
+      ],
+      [
+        "MDN",
+        "Unsigned right shift (>>>)",
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Unsigned_right_shift"
+      ]
+    ]
+  },
+  "Vom Rauschen zur Landschaft": {
+    "sections": [
+      "Die Rechnung für das Feld (31, 25)",
+      "Große Formen behalten, kleine hinzufügen"
+    ],
+    "sources": [
+      [
+        "Gonzalez Vivo / Lowe",
+        "The Book of Shaders · Noise",
+        "https://thebookofshaders.com/11/"
+      ],
+      [
+        "Gonzalez Vivo / Lowe",
+        "Fractal Brownian Motion",
+        "https://thebookofshaders.com/13/"
+      ]
+    ]
+  },
+  "Wo das Meer beginnt": {
+    "sections": [
+      "Die gefährlichste Zeile des Generators",
+      "Kann ich genau 40 Prozent Land bestellen?"
+    ],
+    "sources": [
+      [
+        "Amit Patel",
+        "Making maps with noise functions",
+        "https://www.redblobgames.com/maps/terrain-from-noise/"
+      ],
+      [
+        "Amit Patel",
+        "Island shaping experiments",
+        "https://www.redblobgames.com/maps/terrain-from-noise/islands.html"
+      ]
+    ]
+  },
+  "Die Seen, die das Meer verschluckt": {
+    "sections": [
+      "Mit dem Farbeimer vom Rand aus",
+      "Warum der Wald eine eigene Karte bekommt"
+    ],
+    "sources": [
+      [
+        "Amit Patel",
+        "Terrain from noise · Moisture",
+        "https://www.redblobgames.com/maps/terrain-from-noise/"
+      ],
+      [
+        "Amit Patel",
+        "Procedural elevation",
+        "https://www.redblobgames.com/x/1725-procedural-elevation/"
+      ]
+    ]
+  },
+  "Das andere Ufer": {
+    "sections": [
+      "Aus der Kreide wird eine Warteschlange",
+      "Der schnellste Weg durch den Wald"
+    ],
+    "sources": [
+      [
+        "Amit Patel",
+        "Implementation of A* · Breadth-first search",
+        "https://www.redblobgames.com/pathfinding/a-star/implementation.html"
+      ]
+    ]
+  },
+  "Die richtige Kachel": {
+    "sections": [
+      "Eine Adresse aus vier Antworten",
+      "Was Phaser tatsächlich bekommt",
+      "Der Steg, durch den du fällst"
+    ],
+    "sources": [
+      [
+        "BorisTheBrave",
+        "Classification of Tilesets",
+        "https://www.boristhebrave.com/2021/11/14/classification-of-tilesets/"
+      ],
+      [
+        "Phaser 3.90",
+        "Types.Tilemaps · TilemapConfig",
+        "https://phaser.io/oss/docs/api-documentation/3.90.0/typedef/types-tilemaps"
+      ],
+      [
+        "Phaser 3.90",
+        "Tilemap · createLayer",
+        "https://phaser.io/oss/docs/api-documentation/3.90.0/class/tilemaps-tilemap"
+      ],
+      [
+        "Phaser 3.90",
+        "TextureManager · addCanvas",
+        "https://phaser.io/oss/docs/api-documentation/3.90.0/class/textures-texturemanager"
+      ],
+      [
+        "Phaser 3.90",
+        "TilemapLayer · Collision",
+        "https://phaser.io/oss/docs/api-documentation/3.90.0/class/tilemaps-tilemaplayer"
+      ],
+      [
+        "Phaser 3.90",
+        "BaseCamera · getWorldPoint",
+        "https://phaser.io/oss/docs/api-documentation/3.90.0/class/cameras-scene2d-basecamera"
+      ],
+      [
+        "Phaser 3.90",
+        "Arcade Physics · Factory",
+        "https://phaser.io/oss/docs/api-documentation/3.90.0/class/physics-arcade-factory"
+      ],
+      [
+        "Phaser 3.90",
+        "phaser.js · Quellcode",
+        "https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.js"
+      ],
+      [
+        "Phaser 3.90",
+        "phaser.min.js · Laborversion",
+        "https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"
+      ]
+    ]
+  },
+  "Jenseits des Kartenrands": {
+    "sections": [
+      "Zwei Adressen für dasselbe Feld",
+      "Ein ehrlicherer Blick auf den Generator"
+    ],
+    "sources": [
+      [
+        "Begleitmaterial",
+        "Kartengenerator · JavaScript",
+        "https://github.com/dasheck0/books/blob/master/game-development/how-2d-worlds-take-shape/de/materials/procedural-2d-terrain.js"
+      ],
+      [
+        "Begleitmaterial",
+        "Messreihe für 200 Seeds",
+        "https://github.com/dasheck0/books/blob/master/game-development/how-2d-worlds-take-shape/de/materials/procedural-2d-terrain-check.cjs"
+      ]
+    ]
+  },
+  "Der Sprung über die Schlucht": {
+    "sections": [
+      "Ein Sprung in vier Takten",
+      "Aus Landepunkten wird eine Karte"
+    ],
+    "sources": [
+      [
+        "Eigenes Beispiel",
+        "Sprunghöhen im Rechenmodell",
+        {
+          "section": "Ein Sprung in vier Takten"
+        }
+      ],
+      [
+        "Begleitmaterial",
+        "Quellen und Versuchsgrenzen",
+        "https://github.com/dasheck0/books/blob/master/game-development/how-2d-worlds-take-shape/de/materials/procedural-2d-terrain-sources.md"
+      ],
+      [
+        "Bibliothek",
+        "Buch und Insellabor",
+        "https://github.com/dasheck0/books/tree/master/game-development/how-2d-worlds-take-shape/de"
+      ]
+    ]
+  }
+}

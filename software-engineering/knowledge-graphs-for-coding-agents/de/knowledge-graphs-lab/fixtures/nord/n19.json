@@ -1,0 +1,23 @@
+{
+  "project": "nord",
+  "revision": "n19",
+  "sequence": 19,
+  "profile": "event",
+  "contract": "ready.v1",
+  "producer": "desk",
+  "registryComplete": true,
+  "readers": [
+    {
+      "id": "screen",
+      "test": "display.test"
+    },
+    {
+      "id": "mailer",
+      "test": "mailer.test"
+    }
+  ],
+  "decision": {
+    "id": "ADR-8",
+    "text": "Der Abholcode hat vier Stellen. Führende Nullen bleiben erhalten."
+  }
+}

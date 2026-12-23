@@ -1,0 +1,208 @@
+{
+  "source_headings": [
+    "01 · Entwicklungszyklus",
+    "02 · Architektur und Orchestrierung",
+    "03 · Model Context Protocol",
+    "04 · Suche und Wissensgraphen",
+    "05 · Evaluation und Observability",
+    "06 · Sicherheit und Verantwortung",
+    "07 · Entwicklung und Auslieferung",
+    "08 · Plattformen und Betrieb"
+  ],
+  "reading_index": [
+    [
+      4,
+      "Knowledge Graphs und Retrieval",
+      [
+        "Aus drei Dateien wird ein Graph",
+        "Woran erkennt man dasselbe Ding?",
+        "Eine Cypher-Abfrage lesen",
+        "Der Graph von gestern",
+        "Wie der Graph aktuell bleibt",
+        "Wie Graph und Sprache zusammenfinden"
+      ]
+    ],
+    [
+      2,
+      "Architektur und Orchestrierung",
+      [
+        "Wer entscheidet über den nächsten Schritt?",
+        "Der Unterschied zwischen Rolle und Instanz",
+        "Wie zwei fremde Agenten zusammenarbeiten"
+      ]
+    ],
+    [
+      3,
+      "Model Context Protocol",
+      [
+        "Ein geschütztes Tool zum ersten Mal aufrufen",
+        "Was passiert bei hundert parallelen Untersuchungen?",
+        "Welche Schnittstelle gehört an welche Stelle?"
+      ]
+    ],
+    [
+      5,
+      "Evaluation und Observability",
+      [
+        "Zwei Versionen im direkten Vergleich",
+        "Vom Trace zum wiederholbaren Experiment"
+      ]
+    ],
+    [
+      1,
+      "Entwicklungszyklus",
+      [
+        "Was von einer Phase zur nächsten wandert"
+      ]
+    ],
+    [
+      6,
+      "Security und Governance",
+      [
+        "Wenn schon die Werkzeugbeschreibung manipuliert ist",
+        "Wo die Richtlinie durchgesetzt wird"
+      ]
+    ],
+    [
+      7,
+      "Agentic CI/CD",
+      [
+        "Welche Belege ein automatisches Review liefern kann"
+      ]
+    ],
+    [
+      8,
+      "Plattformen und Betrieb",
+      [
+        "Was tatsächlich ausgerollt wird"
+      ]
+    ]
+  ],
+  "captions": {
+    "loop": [
+      87,
+      "Ein Modellaufruf endet mit einem Vorschlag. Das Ergebnis des Werkzeugs wird Teil der nächsten Anfrage."
+    ],
+    "control": [
+      135,
+      "Links führen beide Teilaufträge zur Koordination zurück. Rechts übernimmt der Versandagent die weitere Untersuchung."
+    ],
+    "mcp": [
+      120,
+      "Ein Host hält zwei getrennte Verbindungen. Wie der jeweilige Server sein Backend anspricht, bleibt ihm überlassen."
+    ],
+    "oauth": [
+      177,
+      "Vereinfachter OAuth-Ablauf mit PKCE. Die Anmeldung und Zustimmung laufen über den Browser. Das Modell benötigt keinen Zugriff auf das Token."
+    ],
+    "vector": [
+      158,
+      "Ein vereinfachtes Modell mit frei gewählten Achsen. Die Frage und der Absatz zur erneuten Zustellung zeigen in ähnliche Richtungen."
+    ],
+    "graph": [
+      146,
+      "Zwei Dienste nutzen dieselbe Warteschlange Q und damit dieselbe Wiederholungsregel W. Auch Test R wird für die Änderung relevant."
+    ],
+    "history": [
+      115,
+      "Der Rechnungsversand wechselt um 11 Uhr die Warteschlange. Die Bestellmails bleiben unverändert an Q angebunden."
+    ],
+    "matrix": [
+      128,
+      "Die sechs übersehenen Fehler oben rechts verschwinden leicht hinter den 88 richtig akzeptierten Antworten."
+    ],
+    "trials": [
+      120,
+      "Jede Spalte zeigt fünf Versuche pro Aufgabe. Die zehn Fehler verteilen sich bei A auf zwei Aufgaben und bei B auf alle zehn."
+    ],
+    "rights": [
+      117,
+      "Die erlaubte Aktion liegt in der Schnittmenge der Rechte. Für den dargestellten Auftrag müssen alle drei Prüfungen erfolgreich sein."
+    ],
+    "timeout": [
+      145,
+      "Der Worker beobachtet in beiden Fällen einen Timeout. Nur im zweiten Fall hat der Dienst bereits einen Versandauftrag gespeichert."
+    ]
+  },
+  "labels": {
+    "pdf_title": "Wie KI-Agenten funktionieren | Terrakotta",
+    "author": "Agentic Engineering · Erweiterte Ausgabe",
+    "title_line_one": "Wie KI-Agenten",
+    "title_line_two": "funktionieren",
+    "subtitle_line_one": "Vom ersten Modellaufruf zum",
+    "subtitle_line_two": "verlässlichen Softwaresystem",
+    "cover_footer": "Erweiterte Ausgabe   /   Acht Kapitel",
+    "title": "Wie KI-Agenten funktionieren",
+    "running_title": "WIE KI-AGENTEN FUNKTIONIEREN",
+    "contents_footer": "INHALT",
+    "chapter": "KAPITEL  ",
+    "contents": "Inhalt",
+    "figure": "Abb. ",
+    "model": "Modell",
+    "tool": "Werkzeug",
+    "proposal": "Vorschlag",
+    "call": "Aufruf",
+    "observation": "Beobachtung über die Runtime",
+    "coordination": "Koordination",
+    "delivery": "Versand",
+    "handoff": "Übergabe",
+    "change_owner": "Verantwortung wechselt",
+    "authorization": "Autorisierung",
+    "request": "Anfrage",
+    "metadata": "401 und Metadatenhinweis",
+    "browser": "Browser öffnet Autorisierungsanfrage",
+    "callback": "Rückleitung mit Code",
+    "proof": "Code und PKCE-Nachweis",
+    "access_token": "Zugriffstoken",
+    "token_call": "Aufruf mit Token",
+    "first_time": "10:03 Uhr",
+    "second_time": "11:00 Uhr",
+    "third_time": "12:00 Uhr",
+    "queue_q": "Q   /   Regel W",
+    "queue_z": "Z   /   Regel V",
+    "delivery_api": "Versand-API",
+    "retry": "Wiederholung",
+    "transport": "Technischer Versand",
+    "query": "Suchfrage",
+    "redelivery": "Erneute Zustellung",
+    "button_color": "Buttonfarbe",
+    "order_emails": "Bestellmails",
+    "invoices": "Rechnungen",
+    "rule": "Regel W",
+    "tests": "prüft",
+    "use": "verwenden",
+    "uses": "nutzt",
+    "warning": "Warnung",
+    "no_warning": "Keine Warnung",
+    "incorrect": "Fehlerhaft",
+    "correct": "Korrekt",
+    "matrix_axes": "Fachurteil links, automatisches Urteil oben",
+    "success": "erfolgreich",
+    "failure": "fehlgeschlagen",
+    "user_permission": "Mara darf es",
+    "service_permission": "Dienst darf es",
+    "task_permission": "Auftrag erlaubt es",
+    "all_three": "Alle drei?",
+    "yes": "Ja",
+    "execute": "Ausführen",
+    "no": "Nein",
+    "reject": "Ablehnen",
+    "before": "Abbruch vor Annahme",
+    "after": "Abbruch nach Annahme",
+    "service": "Dienst",
+    "saved": "gespeichert",
+    "new_attempt": "Neuer Versuch",
+    "reading_index_title": "Direkt zu den Vertiefungen",
+    "sources": "Quellen und vertiefende Lektüre",
+    "fiction": "Die Fallgeschichte, Protokolle und Messwerte sind erfunden.",
+    "software": "Das Buch lässt sich ohne zusätzliche Software lesen.",
+    "index_short": "Vertiefungen",
+    "index_hint": "Die Abschnittstitel führen zu den Ergänzungen dieser Ausgabe.",
+    "source_title": "Quellen",
+    "sources_for": "Quellen zu Kapitel ",
+    "first_group": "1 bis 4",
+    "second_group": "5 bis 8",
+    "sources_hint": "Die Titel verlinken auf die jeweilige Originalquelle.",
+    "intro": "Eine Bestellung, zwei Bestätigungsmails. Aus diesem kleinen Fehler entwickeln wir Schritt für Schritt ein System, das Hinweise sammelt, seine Vermutungen überprüft und eine Änderung am Code vorschlägt."
+  }
+}

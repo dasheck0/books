@@ -1,0 +1,200 @@
+{
+  "Zwei Stimmen für den Samstag": {
+    "sections": [
+      "Drei Dinge, die du auseinanderhalten solltest",
+      "Die kleine Lücke zwischen „es gibt“ und „ich kenne“"
+    ],
+    "sources": [
+      [
+        "NIST",
+        "Zero-Knowledge Proofs",
+        "https://csrc.nist.gov/Projects/pec/zkproof"
+      ],
+      [
+        "ZKProof",
+        "Community Reference 0.3 · § 1.6",
+        "https://docs.zkproof.org/reference.pdf"
+      ]
+    ]
+  },
+  "Vier versiegelte Umschläge": {
+    "sections": [
+      "Ein Versprechen mit zwei Eigenschaften",
+      "Genau eine Frage pro Tisch"
+    ],
+    "sources": [
+      [
+        "Yale",
+        "CPSC 461 · Lecture 19, § 47",
+        "https://zoo.cs.yale.edu/classes/cs461/2009/attach/ln19.html"
+      ],
+      [
+        "Stanford",
+        "CS 355 · Lecture 3, Graph Coloring",
+        "https://crypto.stanford.edu/cs355/18sp/lec3.pdf"
+      ]
+    ]
+  },
+  "Ein Gespräch, das nie stattfand": {
+    "sections": [
+      "Eine erstaunlich starke Definition",
+      "Warum der nachgestellte Film nichts beweist"
+    ],
+    "sources": [
+      [
+        "Goldwasser u. a.",
+        "The Knowledge Complexity of Interactive Proof Systems",
+        "https://epubs.siam.org/doi/abs/10.1137/0218012"
+      ],
+      [
+        "Stanford",
+        "CS 355 · Lecture 3, Simulation",
+        "https://crypto.stanford.edu/cs355/18sp/lec3.pdf"
+      ]
+    ]
+  },
+  "Die Rechnung über zwölf Euro": {
+    "sections": [
+      "Der Unterschied zwischen Rechnen und Prüfen",
+      "Eine Uhr mit siebzehn Positionen"
+    ],
+    "sources": [
+      [
+        "Circom",
+        "Constraint Generation",
+        "https://docs.circom.io/circom-language/constraint-generation/"
+      ],
+      [
+        "Circom",
+        "Background · Arithmetic Circuits",
+        "https://docs.circom.io/background/background/"
+      ]
+    ]
+  },
+  "Von vier Zeilen zu einer Frage": {
+    "sections": [
+      "Eine einzige Stichprobe?",
+      "Wie die Frage in die Datei kommt"
+    ],
+    "sources": [
+      [
+        "Justin Thaler",
+        "Proofs, Arguments, and Zero-Knowledge",
+        "https://people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf"
+      ],
+      [
+        "CFRG",
+        "Fiat–Shamir Transformation · Draft 04",
+        "https://www.ietf.org/ietf-ftp/internet-drafts/draft-irtf-cfrg-fiat-shamir-04.html"
+      ]
+    ]
+  },
+  "Was steht auf dem Angebot?": {
+    "sections": [
+      "Warum da „Argument“ steht",
+      "Drei Namen, drei Entwurfsentscheidungen"
+    ],
+    "sources": [
+      [
+        "ZKProof",
+        "Community Reference 0.3 · § 1.6",
+        "https://docs.zkproof.org/reference.pdf"
+      ],
+      [
+        "Jens Groth",
+        "On the Size of Pairing-based Non-interactive Arguments",
+        "https://eprint.iacr.org/2016/260.pdf"
+      ],
+      [
+        "Gabizon u. a.",
+        "PLONK",
+        "https://eprint.iacr.org/2019/953.pdf"
+      ],
+      [
+        "Ben-Sasson u. a.",
+        "Scalable, transparent, and post-quantum secure computational integrity",
+        "https://starkware.co/wp-content/uploads/2022/05/STARK-paper.pdf"
+      ],
+      [
+        "iden3",
+        "snarkjs · Setup",
+        "https://github.com/iden3/snarkjs"
+      ],
+      [
+        "RISC Zero",
+        "zkVM 3.0 · Receipts",
+        "https://dev.risczero.com/api/3.0/zkvm/receipts"
+      ]
+    ]
+  },
+  "Eine Stimme pro Mitglied": {
+    "sections": [
+      "Warum ausgerechnet die Geschwister helfen",
+      "Ein absichtlich wiedererkennbares Detail",
+      "Was in einem einzigen Beweis zusammenkommen muss"
+    ],
+    "sources": [
+      [
+        "Semaphore",
+        "Circuits",
+        "https://docs.semaphore.pse.dev/technical-reference/circuits"
+      ],
+      [
+        "Semaphore",
+        "Frequently Asked Questions",
+        "https://docs.semaphore.pse.dev/faq"
+      ],
+      [
+        "Semaphore",
+        "Proofs",
+        "https://docs.semaphore.pse.dev/guides/proofs"
+      ]
+    ]
+  },
+  "Wo dir die Idee wieder begegnet": {
+    "sections": [
+      "Eine Frage, die im Dokument gar nicht steht",
+      "Du weißt, dass das Ergebnis stimmt. Wo sind die Daten?"
+    ],
+    "sources": [
+      [
+        "W3C",
+        "Data Integrity BBS Cryptosuites",
+        "https://www.w3.org/TR/vc-di-bbs/"
+      ],
+      [
+        "Zcash",
+        "Basics",
+        "https://zcash.readthedocs.io/en/master/rtd_pages/basics.html"
+      ],
+      [
+        "Zcash",
+        "Protocol Specification",
+        "https://zips.z.cash/protocol/protocol.pdf"
+      ],
+      [
+        "Ethereum.org",
+        "Zero-knowledge rollups",
+        "https://ethereum.org/developers/docs/scaling/zk-rollups/"
+      ],
+      [
+        "Ethereum.org",
+        "Data availability",
+        "https://ethereum.org/developers/docs/data-availability/"
+      ]
+    ]
+  },
+  "Die zweite grüne Zeile": {
+    "sections": [
+      "Die Zeile, auf die es ankommt",
+      "Wie anonym sind 312 Menschen?"
+    ],
+    "sources": [
+      [
+        "PostgreSQL",
+        "INSERT · ON CONFLICT und RETURNING",
+        "https://www.postgresql.org/docs/current/sql-insert.html"
+      ]
+    ]
+  }
+}

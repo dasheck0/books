@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beweislabor · Zero-Knowledge Proofs</title>
+<style>
+:root{--ink:#2c2422;--paper:#fffcf8;--rust:#983e2c;--line:#e4d7cf;--soft:#faeae4;--muted:#715e56;--good:#1d6259}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1090px;padding:26px clamp(14px,4vw,48px);background:var(--paper);color:var(--ink);font:16px/1.48 'Avenir Next','Segoe UI',system-ui,sans-serif}
+header,nav,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.spread{justify-content:space-between}
+header{border-top:2px solid #e2725b;padding-top:20px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.15;letter-spacing:-.05em}
+h2{font-size:clamp(21px,3vw,26px);line-height:1.2;letter-spacing:-.03em;margin:8px 0}
+.eyebrow,legend{color:var(--rust);text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:12px}
+.subtle,footer,small{color:var(--muted);font-size:14px}
+nav{border-bottom:1px solid var(--line);margin:20px 0 24px;gap:8px}
+button,input,select{font:inherit;accent-color:var(--rust)}
+button,select{cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid #cebbb1;padding:9px 14px;border-radius:8px;font-weight:600;min-height:44px}
+button:hover:enabled,select:hover{background:#fbe2da;border-color:var(--rust)}
+button:disabled{opacity:.52;cursor:default}
+button[aria-pressed=true]:not(.tab),.primary{background:var(--rust);color:white;border-color:var(--rust)}
+button.primary:hover:enabled,button[aria-pressed=true]:not(.tab):hover{background:#783323}
+.tab,.reset{background:transparent;border:0;border-radius:0;color:var(--muted);padding:10px 6px}
+.tab{border-bottom:3px solid transparent}
+.tab[aria-pressed=true]{color:var(--rust);border-color:#b65340}
+.reset{margin-left:auto;font-size:14px}
+:focus-visible{outline:3px solid #305d7b;outline-offset:3px}
+.layout{display:grid;grid-template-columns:1.18fr 1fr;gap:clamp(18px,3vw,40px);margin-top:22px}
+.board,.box{border:1px solid var(--line);background:#fff;border-radius:16px;padding:clamp(14px,2.1vw,24px)}
+.board{background:linear-gradient(145deg,#faede7,#f9f2ee)}
+.options,.actions{display:flex;gap:8px;flex-wrap:wrap}
+.options button,.actions button{flex:auto;font-size:15px}
+.graph{position:relative;width:min(100%,372px);height:294px;margin:9px auto}
+.graph svg{position:absolute;height:74%;width:74%;top:13%;left:13%;overflow:visible;stroke:#977e74;stroke-width:.7;fill:none}
+.envelope,.edge{position:absolute;transform:translate(-50%,-50%);left:var(--x);top:var(--y);text-align:center}
+.envelope{width:26%;max-width:88px;height:63px;background:#fffdf9;border:1px solid #ab9185;display:grid;align-content:center;border-radius:6px;box-shadow:0 4px 6px #603c2810;font-size:20px;font-weight:700}
+.envelope:before{content:'';position:absolute;inset:0;background:#f5c8bc;clip-path:polygon(0 0,100% 0,50% 60%);border-radius:5px}
+.envelope b{z-index:1;font-size:17px}
+.envelope span{font-size:12px}
+.open{color:white;background:var(--card);border-color:transparent}
+.open:before{display:none}
+.edge{min-width:49px;min-height:40px;padding:6px;background:#fff;border-radius:25px;font-size:14px}
+.edge.chosen:disabled{opacity:1;background:var(--ink);color:white}
+.edge:disabled{opacity:.8}
+.feedback{margin:16px 0 0;min-height:78px;font-size:15px}
+.feedback strong,.yes{color:var(--good)}
+.feedback .no,.no{color:var(--rust)}
+.big{font-weight:650;font-size:clamp(34px,4vw,46px);letter-spacing:-.045em;line-height:1.15;display:block;margin:10px 0 5px}
+#curve{display:block;width:100%;margin:12px 0 0}
+input[type=range]{width:100%;margin:8px 0 16px}
+#experiment{margin-top:12px;width:100%}
+#sample{margin-top:8px}
+.note{padding:14px 18px;border-left:3px solid #e2725b;margin-top:22px;background:#fbefe9;font-size:15px}
+#vote .layout{grid-template-columns: .82fr 1.18fr}
+label{display:block;font-weight:600;font-size:15px}
+select{display:block;width:100%;margin:5px 0 14px}
+form button{width:100%;margin-top:4px}
+.scores{display:flex;gap:10px;margin:14px 0}
+.scores div{flex:1;background:var(--soft);border-radius:8px;padding:10px 16px}
+.scores b{display:block;font-size:30px}
+#history{max-height:335px;overflow:auto}
+.entry{border-top:1px solid var(--line);padding:12px 0;font-size:14px}
+.entry .row{gap:4px 12px}
+.entry strong{font-size:16px}
+.entry p{margin-top:6px}
+footer{border-top:1px solid var(--line);padding-top:14px;margin-top:26px}
+summary{cursor:pointer}pre{white-space:pre-wrap;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:750px){.layout,#vote .layout{grid-template-columns:1fr}header svg{width:87px;height:56px}nav{gap:3px}nav button{font-size:14px}.graph{height:262px}.feedback{min-height:0}.options button,.actions button{padding:8px 9px}.reset{font-size:13px}}
+@media(max-width:420px){header svg{display:none}nav button{padding-inline:3px!important}.edge{min-width:43px}.board,.box{padding:12px}.options button,.actions button{font-size:14px}.envelope{height:54px}}
+</style>
+</head>
+<body>
+<header>
+<div><div class="eyebrow">Zero-Knowledge Proofs</div><h1>Beweislabor</h1></div>
+<svg width="142" height="82" viewBox="0 0 142 82" aria-hidden="true">
+<defs><path id="key" d="M12 35 A18 18 0 1 1 28 35 L35 55 H5Z"/></defs>
+<g stroke="#c86048" fill="#fffcf8"><use href="#key"/><use href="#key" x="24" y="6"/><use href="#key" x="48" y="12"/><use href="#key" x="72" y="18"/><use href="#key" x="96" y="24" fill="#e2725b" stroke="#2c2422"/></g></svg>
+</header>
+<nav aria-label="Versuch auswählen">
+<button class="tab" id="showGame" aria-controls="game" aria-pressed="true">Umschläge</button>
+<button class="tab" id="showVote" aria-controls="vote" aria-pressed="false">Werkstatt</button>
+<button class="reset" id="reset">Zurücksetzen</button>
+</nav>
+<main>
+<section id="game">
+<div class="eyebrow">Kapitel 2 und 3 · S. 9–22</div>
+<h2>Welches Paar willst du sehen?</h2>
+<p>Die vier Karten liegen fest. Klicke auf eine Verbindung. Haben beide Enden dieselbe Farbe, gibt es einen Terminkonflikt.</p>
+<div class="layout">
+<div class="board">
+<div class="options"><button id="square" aria-pressed="true">Quadrat</button><button id="full" aria-pressed="false">Alle sechs Paare</button></div>
+<div class="graph" id="graph">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100V100H0Z"/><path id="cross" d="M0 0L100 100 M100 0L0 100"/></svg>
+</div>
+<div class="actions"><button id="random">Zufällig prüfen</button><button class="primary" id="next">Nächste Runde</button></div>
+<div class="feedback" aria-live="polite" id="answer"></div>
+</div>
+<div class="box">
+<div class="eyebrow">Alle sechs Paare · Ein Konflikt</div>
+<h2>Wie oft bleibt er unentdeckt?</h2>
+<p class="subtle">Jede Runde wird unabhängig und gleichverteilt eine von sechs Verbindungen ausgelost. Fünf davon sehen gut aus.</p>
+<output class="big" id="rate" for="rounds"></output>
+<div id="formula" class="subtle"></div>
+<svg id="curve" role="img" aria-label="Restwahrscheinlichkeit über 40 Runden" viewBox="0 0 360 112">
+<path stroke="#e4d7cf" d="M8 9H352 M8 50H352 M8 91H352" fill="none"/>
+<path id="area" fill="#fbe7df"/><path id="line" stroke="#a84e3a" stroke-width="2.5" fill="none"/>
+<line id="guide" stroke="#823927" stroke-dasharray="3 3" y1="8" y2="91"/>
+<circle id="point" r="5" fill="#823927"/>
+<g fill="#715e56" font-size="12"><text x="6" y="108">0</text><text x="172" y="108">20</text><text x="337" y="108">40</text></g></svg>
+<label for="rounds" id="roundLabel">Anzahl der Runden</label>
+<input id="rounds" type="range" min="1" max="40" value="10">
+<p id="threshold" class="subtle"></p>
+<button id="experiment">1.000 Durchläufe simulieren</button>
+<p aria-live="polite" class="subtle" id="sample"></p>
+</div>
+</div>
+<p class="note"><b>Zum Ausprobieren</b> · Vergleiche 25 und 26 Runden. Wie liest sich „unter einem Prozent“, wenn du den Versuch tausendmal wiederholst? Die Rechnung rechts gilt für alle sechs Paare. Beim lösbaren Quadrat passen alle vier Verbindungen.</p>
+</section>
+<section id="vote" hidden>
+<div class="eyebrow">Kapitel 7 und 9 · S. 46–53 und 62–68</div>
+<h2>Zwei grüne Häkchen, wie viele Stimmen?</h2>
+<p>Reiche dieselbe Wahl zweimal ein. Vergleiche Beweisnummer und Marke. Wechsle dann nur den Wochentag.</p>
+<div class="layout">
+<form class="board" id="ballot">
+<div class="eyebrow">Privat · Dein Gerät</div><h2>Stimmzettel</h2>
+<label>Testzugang<select id="person"><option>Ada</option><option>Ben</option></select></label>
+<label>Anlass<select id="scope"><option>Winter</option><option>Sommer</option></select></label>
+<label>Wahl<select id="choice"><option>Samstag</option><option>Sonntag</option></select></label>
+<label>Liste<select id="list"><option value="W7">W7 · freigegeben</option><option value="W6">W6 · alt</option></select></label>
+<button type="submit" class="primary">Einreichen</button>
+</form>
+<div class="box">
+<div class="eyebrow">Öffentlich · Prüfseite</div>
+<h2 id="election"></h2>
+<div class="scores" aria-live="polite"><div>Samstag<b id="sat">0</b></div><div>Sonntag<b id="sun">0</b></div></div>
+<p class="subtle" id="stats"></p>
+<div id="history" role="log" aria-label="Prüfprotokoll" tabindex="0"></div>
+</div>
+</div>
+<p class="note"><b>Andere Liste, anderer Anlass</b> · Beide Testzugänge stehen auf beiden Listen. Nur W7 ist freigegeben. Eine abgewiesene Nachricht verbraucht keine Marke. Jeder Anlass hat einen eigenen Zähler und eine eigene Marke pro Zugang. Die erste angenommene Wahl gilt.</p>
+</section>
+</main>
+<footer><p><strong>Simulation ohne echte Kryptografie.</strong> Der Browser spielt beide Seiten mit erfundenen Daten. Er kennt alle Karten und simuliert gültige Nachweise. Keine echten Schlüssel. Beim Neuladen beginnt alles von vorn.</p>
+<details><summary>Hinweise zur Lektüre und MIT-Lizenz</summary>
+<p>KI-generiert für die persönliche Lektüre. Fehler sind möglich. Prüfe vor dem Zitieren die Originalquellen. Soweit gesetzlich zulässig, übernehme ich keine Gewähr und keine Haftung für Folgen aus Nutzung oder Zitation. Zwingende gesetzliche Haftung bleibt unberührt.</p>
+<pre>MIT License
+
+Copyright (c) 2026 Stefan Neidig
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details></footer>
+<script id="model">
+// MIT License, Stefan Neidig 2026. A teaching model only. No cryptography.
+const model = (() => {
+  const edges = ['AB','BC','CD','AD','AC','BD'];
+  const vertices = 'ABCD';
+  const pick = array => array[Math.floor(Math.random() * array.length)];
+  const palettes = ['012','021','102','120','201','210'];
+  function prepare(all, repeated = pick(edges), palette = pick(palettes)) {
+    const plan = {};
+    let other = 1;
+    for (const letter of vertices) {
+      const index = all ? (repeated.includes(letter) ? 0 : other++) : '0121'[vertices.indexOf(letter)];
+      plan[letter] = Number(palette[index]);
+    }
+    const allowed = edges.slice(0, all ? 6 : 4);
+    let sealed = true;
+    return edge => {
+      if (!sealed || !allowed.includes(edge)) return null;
+      sealed = false;
+      const colors = [...edge].map(letter => plan[letter]);
+      return {edge, colors, match: colors[0] === colors[1]};
+    };
+  }
+  const unseen = count => (5/6) ** count;
+  function simulate(count, trials) {
+    let unnoticed = 0;
+    for (let i=0; i<trials; i++) {
+      let passed = true;
+      for (let j=0; j<count; j++) {
+        if (prepare(true)(pick(edges)).match) { passed = false; break; }
+      }
+      if (passed) unnoticed++;
+    }
+    return unnoticed;
+  }
+  // Fictional proof data. Both lists have entries for both participants.
+  const labels = {Ada: {Winter:'K4F', Sommer:'R8T'}, Ben: {Winter:'Q2M', Sommer:'V7D'}};
+  function issue(person, scope, choice, list, index) {
+    const proof = 'P-' + ([73,91][index] ?? 100 + index);
+    return {proof, mark:labels[person][scope], scope, choice, list, valid:true};
+  }
+  function decide(rows, message) {
+    const duplicate = rows.some(row => row.counted &&
+      row.scope === message.scope && row.mark === message.mark);
+    const reason = !message.valid ? 'invalid' : message.list !== 'W7' ? 'old' :
+      duplicate ? 'used' : 'first';
+    return {...message, reason, counted:reason === 'first'};
+  }
+  return {edges, pick, palettes, prepare, unseen, simulate, issue, decide};
+})();
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const pressed = (id, value) => $(id).setAttribute('aria-pressed',String(value));
+function switchToVote(active) {
+  $('game').hidden = active;
+  $('vote').hidden = !active;
+  pressed('showGame',!active);
+  pressed('showVote',active);
+}
+$('showGame').onclick = () => switchToVote(false);
+$('showVote').onclick = () => switchToVote(true);
+const colors = ['Kupfer','Blau','Grün'];
+const paint = ['#a84e3a','#305d7b','#23675d'];
+let all, inspect, round;
+function place(tag, id, type, x, y) {
+  const item = document.createElement(tag);
+  item.id = id;
+  item.className = type;
+  item.style.cssText = '--x:'+x+'%;--y:'+y+'%';
+  $('graph').append(item);
+  return item;
+}
+for (const [letter,x,y] of [['A',13,13],['B',87,13],['C',87,87],['D',13,87]]) {
+  place('div',letter,'envelope',x,y);
+}
+const positions = [[50,13],[87,50],[50,87],[13,50],[36,36],[64,36]];
+model.edges.forEach((edge,i) => {
+  const button = place('button',edge,'edge',...positions[i]);
+  button.textContent = edge[0]+'–'+edge[1];
+  button.setAttribute('aria-label', edge[0]+' und '+edge[1]+' öffnen');
+  button.onclick = () => reveal(edge,false);
+});
+function deal() {
+  round++;
+  inspect = model.prepare(all);
+  $('cross').style.display = all ? '' : 'none';
+  for (const letter of 'ABCD') {
+    $(letter).classList.remove('open');
+    $(letter).innerHTML = '<b>'+letter+'</b>';
+  }
+  model.edges.forEach((edge,i) => {
+    $(edge).hidden = !all && i>=4;
+    $(edge).disabled = false;
+    $(edge).classList.remove('chosen');
+  });
+  $('random').disabled = false;
+  $('next').disabled = true;
+  $('answer').innerHTML = '<b>Runde '+round+' · Vier geschlossene Umschläge</b><br>'+
+    (all ? 'Bei sechs Verbindungen und drei Farben muss mindestens ein Paar kollidieren. Hier ist es genau eines.' :
+    'Der Plan passt. Prüfe ein Paar und merke dir die Farbe des ersten Buchstabens für die nächste Runde.');
+}
+function startGame(full) {
+  all = full;
+  round = 0;
+  pressed('full',all);
+  pressed('square',!all);
+  deal();
+}
+function reveal(edge, random) {
+  const result = inspect(edge);
+  if (!result) return;
+  for (const id of model.edges) $(id).disabled = true;
+  $(edge).classList.add('chosen');
+  $('random').disabled = true;
+  $('next').disabled = false;
+  result.colors.forEach((color,i) => {
+    const card = $(edge[i]);
+    card.classList.add('open');
+    card.style.setProperty('--card',paint[color]);
+    card.innerHTML += '<span>'+colors[color]+'</span>';
+  });
+  $('answer').innerHTML = '<b>Runde '+round+' · '+(random?'Los':'Deine Wahl')+' · '+edge+'</b><br>'+
+    (result.match ? '<strong class="no">Konflikt.</strong> Beide Karten zeigen '+colors[result.colors[0]]+'. Ein einziger Treffer genügt, um diesen Plan abzulehnen.' :
+    '<strong>Das Paar passt.</strong> '+result.colors.map(i=>colors[i]).join(' und ')+'. '+
+    (all?'Der Konflikt liegt auf einer anderen Verbindung.':'Der nächste Tisch hat eine neue Zuordnung der Farben zu den Zeiten.'));
+  $('next').focus({preventScroll:true});
+}
+$('next').onclick = () => {deal(); $('AB').focus({preventScroll:true});};
+$('random').onclick = () => reveal(model.pick(model.edges.slice(0,all?6:4)),true);
+$('square').onclick = () => startGame(false);
+$('full').onclick = () => startGame(true);
+const x = i => 8+8.6*i;
+const y = i => 91-82*model.unseen(i);
+const path = Array.from({length:161},(_,i)=>(i?'L':'M')+x(i/4)+' '+y(i/4)).join(' ');
+$('line').setAttribute('d',path);
+$('area').setAttribute('d',path+' L352 91H8Z');
+function odds() {
+  const count = +$('rounds').value;
+  $('rate').textContent = model.unseen(count).toLocaleString('de-DE',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:3});
+  $('formula').textContent = '(5/6) hoch '+count+' · Kein Treffer in der ganzen Serie';
+  $('roundLabel').textContent = count + (count===1?' Runde':' Runden')+' pro Durchlauf';
+  $('point').setAttribute('cx',x(count));
+  $('point').setAttribute('cy',y(count));
+  for (const attr of ['x1','x2']) $('guide').setAttribute(attr,x(count));
+  $('threshold').textContent = count<26 ? 'Die Wahrscheinlichkeit liegt noch über 1 %.' :
+    count<38 ? 'Jetzt liegt der Anteil unter 1 %, aber noch über 1 ‰.' : 'Weniger als ein Durchlauf von tausend bleibt im Mittel unauffällig.';
+  $('sample').textContent = '';
+}
+$('rounds').oninput = odds;
+$('experiment').onclick = () => {
+  const n = +$('rounds').value;
+  const count = model.simulate(n,1000);
+  $('sample').textContent = 'Diesmal blieben '+count+' von 1.000 Durchläufen unauffällig. Rechnerischer Mittelwert pro 1.000 Versuche ≈ '+
+    (1000*model.unseen(n)).toLocaleString('de-DE',{maximumFractionDigits:2})+'.';
+};
+let rows = [];
+const reasons = {
+  first:'Erster Eintrag für diese Marke. Die Stimme ist gespeichert.',
+  used:'Diese Marke wurde bereits genutzt. Die erste Wahl bleibt bestehen.',
+  old:'Der Nachweis passt zur alten Liste. Für diese Abstimmung gilt nur W7.'
+};
+function showRows() {
+  const scope = $('scope').value;
+  $('election').textContent = 'Öffnungstag · '+scope;
+  const visible = rows.filter(row => row.scope===scope);
+  const counted = visible.filter(row => row.counted);
+  $('sat').textContent = counted.filter(row => row.choice==='Samstag').length;
+  $('sun').textContent = counted.filter(row => row.choice==='Sonntag').length;
+  $('stats').textContent = 'Gültige Nachweise · '+visible.filter(row=>row.valid).length+'   /   Gezählt · '+counted.length;
+  const log = $('history');
+  log.replaceChildren();
+  if (!visible.length) log.textContent = 'Noch keine Nachricht für diesen Anlass.';
+  for (const row of visible.slice().reverse()) {
+    const item = document.createElement('div');
+    item.className = 'entry';
+    item.innerHTML = '<div class="row spread"><strong>'+row.proof+' · '+row.choice+'</strong><b>'+row.list+' · Marke '+row.mark+'</b></div>'+
+      '<div class="row"><b class="yes">✓ Nachweis gültig</b>'+
+      (row.counted?'<b class="yes">✓ Stimme gezählt</b>':'<b class="no">– Nicht gezählt</b>')+'</div><p>'+reasons[row.reason]+'</p>';
+    log.append(item);
+  }
+  log.scrollTop = 0;
+}
+$('scope').onchange = showRows;
+$('ballot').onsubmit = event => {
+  event.preventDefault();
+  const message = model.issue($('person').value,$('scope').value,$('choice').value,$('list').value,rows.length);
+  rows.push(model.decide(rows,message));
+  showRows();
+};
+function resetGame() { startGame(false); $('rounds').value = 10; odds(); }
+function resetVote() { rows = []; $('ballot').reset(); showRows(); }
+$('reset').onclick = () => $('vote').hidden ? resetGame() : resetVote();
+resetGame();
+resetVote();
+</script>
+</body>
+</html>

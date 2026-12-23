@@ -1,0 +1,396 @@
+{
+  "Auf dem Zettel fehlt eine Null": {
+    "sections": [
+      "Der Drucker hat recht",
+      "Was der Freitag wirklich beweist"
+    ],
+    "sources": [
+      [
+        "Fallbeispiel",
+        "Test zur führenden Null",
+        "https://github.com/dasheck0/books/blob/master/software-engineering/knowledge-graphs-for-coding-agents/de/knowledge-graphs-lab/test.ts"
+      ]
+    ]
+  },
+  "Was eine Textdatei leisten kann": {
+    "sections": [
+      "Die Suche mit dem exakten Namen",
+      "Der Preis einer langen Anleitung"
+    ],
+    "sources": [
+      [
+        "OpenCode",
+        "Rules · AGENTS.md",
+        "https://opencode.ai/docs/instructions/"
+      ],
+      [
+        "Eigene Übung",
+        "Die erste Arbeitsprobe",
+        {
+          "section": "Eine erste Arbeitsprobe"
+        }
+      ]
+    ]
+  },
+  "Ein Verb zwischen zwei Dingen": {
+    "sections": [
+      "Der ganze kleine Graph",
+      "Die erste Runde im Explorer"
+    ],
+    "sources": [
+      [
+        "Hogan u. a.",
+        "Knowledge Graphs",
+        "https://arxiv.org/abs/2003.02320"
+      ]
+    ]
+  },
+  "Welches Ding meinst du?": {
+    "sections": [
+      "Eine Nummer braucht einen Raum",
+      "Zwei Arten, denselben Satz abzulegen"
+    ],
+    "sources": [
+      [
+        "Git",
+        "git diff · Umbenennungen",
+        "https://git-scm.com/docs/git-diff"
+      ],
+      [
+        "Neo4j",
+        "Cypher · MATCH",
+        "https://neo4j.com/docs/cypher-manual/current/clauses/match/"
+      ],
+      [
+        "W3C",
+        "RDF 1.1 Concepts and Abstract Syntax",
+        "https://www.w3.org/TR/rdf11-concepts/"
+      ],
+      [
+        "W3C",
+        "SKOS Reference",
+        "https://www.w3.org/TR/skos-reference/"
+      ],
+      [
+        "W3C",
+        "Shapes Constraint Language (SHACL)",
+        "https://www.w3.org/TR/shacl/"
+      ]
+    ]
+  },
+  "Von einer Frage zum Pfad": {
+    "sections": [
+      "Dasselbe Muster auf einem Blatt Papier",
+      "Wie man sich in einem Graphen verläuft"
+    ],
+    "sources": [
+      [
+        "PostgreSQL",
+        "WITH Queries · Recursive Queries",
+        "https://www.postgresql.org/docs/current/queries-with.html"
+      ]
+    ]
+  },
+  "Wer weiß das eigentlich?": {
+    "sections": [
+      "Zwei Uhren",
+      "Die leere Menge hat mehrere Gesichter"
+    ],
+    "sources": [
+      [
+        "W3C",
+        "PROV-DM · The PROV Data Model",
+        "https://www.w3.org/TR/prov-dm/"
+      ]
+    ]
+  },
+  "Einmal erklären, zweimal verwenden": {
+    "sections": [
+      "Die kleinste brauchbare Regel",
+      "Ein zweiter Versuch mit einer React-Anwendung",
+      "Eine Ausnahme mit Ablaufdatum"
+    ],
+    "sources": [
+      [
+        "Fallbeispiel",
+        "Regelkatalog für die Architekturprofile",
+        "https://github.com/dasheck0/books/blob/master/software-engineering/knowledge-graphs-for-coding-agents/de/knowledge-graphs-lab/fixtures/rules.json"
+      ],
+      [
+        "Eigenes Beispiel",
+        "Zwischenspeicher und Mandantenwechsel",
+        {
+          "section": "Ein zweiter Versuch mit einer React-Anwendung"
+        }
+      ]
+    ]
+  },
+  "Was ein Agent behalten darf": {
+    "sections": [
+      "Was ein Parser erkennen kann",
+      "Was aus einem guten Chat übrig bleiben sollte"
+    ],
+    "sources": [
+      [
+        "W3C",
+        "PROV-DM · Derivation",
+        "https://www.w3.org/TR/prov-dm/"
+      ],
+      [
+        "Fallbeispiel",
+        "Auswahl freigegebener Regeln",
+        "https://github.com/dasheck0/books/blob/master/software-engineering/knowledge-graphs-for-coding-agents/de/knowledge-graphs-lab/graph.ts"
+      ]
+    ]
+  },
+  "Der Stand von gestern": {
+    "sections": [
+      "Drei Versionen von Nord",
+      "Die Minute zwischen Löschen und Einfügen"
+    ],
+    "sources": [
+      [
+        "GitHub",
+        "Validating webhook deliveries",
+        "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries"
+      ],
+      [
+        "GitHub",
+        "Best practices for using webhooks",
+        "https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks"
+      ]
+    ]
+  },
+  "Wenn die Wörter fehlen": {
+    "sections": [
+      "Was ein Vektorindex beschleunigt",
+      "Wie aus einem Treffer eine Antwort wird"
+    ],
+    "sources": [
+      [
+        "PostgreSQL",
+        "Introduction to Full Text Search",
+        "https://www.postgresql.org/docs/current/textsearch-intro.html"
+      ],
+      [
+        "pgvector",
+        "Distance Operators and Indexing",
+        "https://github.com/pgvector/pgvector"
+      ],
+      [
+        "Lewis u. a.",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "https://arxiv.org/abs/2005.11401"
+      ],
+      [
+        "Edge u. a.",
+        "From Local to Global · Graph RAG",
+        "https://arxiv.org/abs/2404.16130"
+      ]
+    ]
+  },
+  "Ein Graph, den du selbst baust": {
+    "sections": [
+      "Der erste Aufbau",
+      "Der kleinste Versuch mit echter Pflege"
+    ],
+    "sources": [
+      [
+        "Node.js 24",
+        "Modules · TypeScript",
+        "https://nodejs.org/docs/latest-v24.x/api/typescript.html"
+      ],
+      [
+        "Node.js",
+        "SQLite API",
+        "https://nodejs.org/api/sqlite.html"
+      ]
+    ]
+  },
+  "Ein Werkzeug für eine Frage": {
+    "sections": [
+      "Was MCP übernimmt",
+      "Ein Test ohne Sprachmodell"
+    ],
+    "sources": [
+      [
+        "MCP · 2025-11-25",
+        "Lifecycle",
+        "https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle"
+      ],
+      [
+        "MCP · 2025-11-25",
+        "Transports · stdio",
+        "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports"
+      ],
+      [
+        "OWASP",
+        "LLM Prompt Injection Prevention Cheat Sheet",
+        "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+      ]
+    ]
+  },
+  "Wo der Agent wirklich läuft": {
+    "sections": [
+      "Eine Verbindung, die sich prüfen lässt",
+      "Zwei Arbeitskopien, ein Gedächtnis?"
+    ],
+    "sources": [
+      [
+        "Paseo",
+        "OpenCode Provider",
+        "https://paseo.sh/docs/providers/opencode"
+      ],
+      [
+        "OpenCode",
+        "MCP Servers",
+        "https://opencode.ai/docs/mcp-servers/"
+      ],
+      [
+        "OpenCode",
+        "Rules · AGENTS.md",
+        "https://opencode.ai/docs/instructions/"
+      ],
+      [
+        "Paseo",
+        "Worktrees",
+        "https://paseo.sh/docs/worktrees"
+      ],
+      [
+        "Git",
+        "git worktree",
+        "https://git-scm.com/docs/git-worktree"
+      ]
+    ]
+  },
+  "Die Tür zwischen den Projekten": {
+    "sections": [
+      "Was eine Zeile schützen kann",
+      "Der Cache kennt keinen Feierabend"
+    ],
+    "sources": [
+      [
+        "MCP · 2025-11-25",
+        "Security Best Practices",
+        "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices"
+      ],
+      [
+        "PostgreSQL",
+        "Row Security Policies",
+        "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+      ]
+    ]
+  },
+  "Wer den Betrieb übernimmt": {
+    "sections": [
+      "Drei Speicher für dieselbe Frage",
+      "Eine selbst betriebene Cloud-Variante"
+    ],
+    "sources": [
+      [
+        "Neo4j",
+        "Aura",
+        "https://neo4j.com/docs/aura/"
+      ],
+      [
+        "Amazon RDS",
+        "Automated backups",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html"
+      ],
+      [
+        "Neo4j",
+        "Aura · Backup, restore and export",
+        "https://neo4j.com/docs/aura/managing-instances/backup-restore-export/"
+      ],
+      [
+        "PostgreSQL",
+        "SSL Support · verify-full",
+        "https://www.postgresql.org/docs/current/libpq-ssl.html"
+      ]
+    ]
+  },
+  "Der Rechner zu Hause": {
+    "sections": [
+      "Ein Container, der nach einer Antwort endet",
+      "Der Abend ohne Strom"
+    ],
+    "sources": [
+      [
+        "Paseo",
+        "Running the daemon",
+        "https://paseo.sh/docs/server/running-the-daemon"
+      ],
+      [
+        "Tailscale",
+        "Grants",
+        "https://tailscale.com/docs/features/access-control/grants"
+      ],
+      [
+        "Docker",
+        "Port publishing and mapping",
+        "https://docs.docker.com/engine/network/port-publishing/"
+      ],
+      [
+        "Docker",
+        "Volumes",
+        "https://docs.docker.com/engine/storage/volumes/"
+      ],
+      [
+        "Docker",
+        "Rootless mode",
+        "https://docs.docker.com/engine/security/rootless/"
+      ],
+      [
+        "PostgreSQL",
+        "SQL Dump",
+        "https://www.postgresql.org/docs/current/backup-dump.html"
+      ],
+      [
+        "PostgreSQL",
+        "Continuous Archiving and Point-in-Time Recovery",
+        "https://www.postgresql.org/docs/current/continuous-archiving.html"
+      ]
+    ]
+  },
+  "Lohnt sich die Erinnerung?": {
+    "sections": [
+      "Zwei Prozentzahlen, die sich widersprechen",
+      "Das Angebot mit den gesparten Tokens",
+      "Sechs Minuten für einen Menschen"
+    ],
+    "sources": [
+      [
+        "Eigenes Modell",
+        "Kostenrechnung · Parameter und Formeln",
+        "https://github.com/dasheck0/books/blob/master/software-engineering/knowledge-graphs-for-coding-agents/de/materials/knowledge-graphs-costs.py"
+      ],
+      [
+        "Eigene Rechnung",
+        "Vergleich bei verändertem Aufgabenmix",
+        {
+          "section": "Zwei Prozentzahlen, die sich widersprechen"
+        }
+      ]
+    ]
+  },
+  "Der nächste Freitag": {
+    "sections": [
+      "Deine erste Stunde mit einem echten Projekt",
+      "Die zweite Stunde gehört dem Scheitern"
+    ],
+    "sources": [
+      [
+        "Fallbeispiel",
+        "Die Regel für den Einlass im Projekt Park",
+        {
+          "section": "Ein neuer Fall für eine alte Idee"
+        }
+      ],
+      [
+        "Begleitmaterial",
+        "Nachbau, Tests und Grenzen des Labors",
+        "https://github.com/dasheck0/books/blob/master/software-engineering/knowledge-graphs-for-coding-agents/de/knowledge-graphs-lab/README.md"
+      ]
+    ]
+  }
+}

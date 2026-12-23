@@ -1,0 +1,19 @@
+{
+  "project": "atelier",
+  "revision": "a3",
+  "sequence": 3,
+  "profile": "local",
+  "contract": "quote",
+  "producer": "form",
+  "registryComplete": true,
+  "readers": [
+    {
+      "id": "preview",
+      "test": "preview.test"
+    }
+  ],
+  "decision": {
+    "id": "ADR-2",
+    "text": "Preise in Cent berechnen."
+  }
+}

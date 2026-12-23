@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Insel 526 · Kartenlabor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#2b2220;background:#fffcf8;font:16px/1.5 "Avenir Next",system-ui,sans-serif}
+main{width:min(1210px,94%);margin:2.4em auto}header,.row,.foot,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,b.k{font-size:12px;font-weight:650;letter-spacing:1.9px;color:#963f2d;text-transform:uppercase}
+h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;margin:0}h2{font-size:21px;margin:0}
+section{display:grid;grid-template-columns: minmax(0,1fr) 288px;gap:32px;margin-top:18px}
+#map{aspect-ratio:3/2;background:#203d49;overflow:hidden}canvas{display:block;width:100%!important;height:auto!important;image-rendering:pixelated}
+nav{justify-content:flex-start;gap:6px;margin:0 0 12px}
+button,input,select{font:inherit;color:inherit;background:transparent;accent-color:#a84e3a;cursor:pointer}
+button,select,input[type=number]{border:1px solid #d5b9ab;border-radius:5px;padding:7px 12px;font-weight:600;font-size:14px}input[type=number]{width:104px}
+button:hover,select:hover{background:#faece6}button[aria-pressed=true],button.dark{background:#2b2220;color:#fff;border-color:#2b2220}
+aside{padding:0 0 0 20px;border-left:1px solid #dfbfb1}label{font-weight:550;font-size:15px}
+.control{margin:16px 0}output{color:#823927;font-weight:650;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:12px 0 0}p{margin:.5em 0} .note,.foot{font-size:13px;color:#61534e}
+.status{background:#faece6;padding:14px 16px;margin-top:16px;border-left:3px solid #a84e3a}
+#route{font-size:21px;font-weight:700}#readout{font-variant-numeric:tabular-nums;margin:12px 0 0;font-size:15px;font-weight:550}
+#legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:12px 0}i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+footer{border-top:1px solid #dfbfb1;margin-top:24px;padding-top:14px}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:12px}a{color:#823927}
+@media(max-width:850px){section{grid-template-columns:1fr;gap:20px}aside{padding:0;border:0}main{margin:1em auto}}
+</style>
+<main>
+<header><div><small>Wie 2D-Welten entstehen</small><h1>Das Kartenlabor</h1></div><button id="reset">Zurück zu Insel 526</button></header>
+<section>
+<div>
+<nav id="views" aria-label="Ansicht"></nav>
+<div id="map" aria-label="Interaktive Karte. Wähle eine Kachel für ihre Werte."></div>
+<div id="legend"></div>
+<div id="readout" aria-live="polite"></div>
+<p class="note">Klicke auf die Karte oder markiere eine der beiden Zellen am Engpass.</p>
+<div class="row" style="justify-content:flex-start;margin-top:10px"><button id="west">31 / 25</button><button id="east">32 / 25</button><button id="repair">Steg bei 31 / 25</button></div>
+</div>
+<aside>
+<div class="row"><h2>Welt</h2><button id="next">Nächster Seed</button></div>
+<div class="row control"><label for="seed">Seed</label><input id="seed" type="number" step="1" min="0" max="2147483647" value="526"></div>
+<div class="control"><div class="row"><label for="sea">Meeresspiegel</label><output id="level"></output></div><input id="sea" type="range" min="350" max="650" step="1" value="460"></div>
+<div class="row" style="justify-content:flex-start"><button id="low">0,46</button><button id="high">0,47</button><button id="limit">0,4698</button></div>
+<div class="control"><div class="row"><label for="scale">Gitterabstand</label><output id="span"></output></div><input id="scale" type="range" min="8" max="32" step="4" value="16"></div>
+<div class="control"><div class="row"><label for="octaves">Oktaven</label><output id="layers"></output></div><input id="octaves" type="range" min="1" max="4" value="4"></div>
+<label><input id="path" type="checkbox" checked> Kürzesten Weg zeigen</label>
+<div class="status" aria-live="polite"><small>Westen → Osten</small><div id="route"></div><div id="counts"></div></div>
+<p class="note" id="tip"></p>
+</aside>
+</section>
+<footer><div class="foot"><span>72 × 48 Kacheln · Phaser 3.90.0 · Vier Nachbarn</span><span>KI-generiert für die persönliche Lektüre · Angaben vor dem Zitieren prüfen</span></div>
+<details><summary>Hinweise &amp; Lizenzen</summary><p>Beispielwerte können Fehler enthalten. Prüfe Aussagen am Original. Soweit gesetzlich zulässig, übernehme ich keine Haftung für Schäden durch Nutzung, Vertrauen auf die Inhalte oder Zitieren. Zwingende Haftung bleibt unberührt.</p><pre id="rights">MIT License
+
+Copyright (c) 2026 Stefan Neidig
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Phaser 3.90.0
+The MIT License (MIT)
+
+Copyright (c) 2024 Richard Davey, Phaser Studio Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the &quot;Software&quot;), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+</pre></details></footer>
+</main>
+<script src="procedural-2d-terrain.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js" crossorigin="anonymous" integrity="sha384-AvQiDMZAVLda3VtAoU5MCfBz8pzXhteb2CiUJeKBmPlWzpXj1uJ96Km11+YuFNu/"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {W,H,START,END,grid,route,build}=Island, T=16;
+const names=["Meer","See","Strand","Wiese","Wald","Fels"];
+const colors=["#285368","#458c96","#efcb8d","#9fbd76","#397965","#806658"];
+const tabs=["Gelände","Höhe","Feuchte","Erreichbar","Raster"];
+const fmt=(x,n=4)=>x.toFixed(n).replace(".",",");
+let world,scene,map,layer,overlay,tab=0,point=[31,25],bridge=false,walk,sea=.46;
+function atlas(){
+ const image=document.createElement("canvas");
+ image.width=T*16;image.height=T*6;
+ const c=image.getContext("2d");
+ function block(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
+ for(let t=0;t<6;t++) for(let m=0;m<16;m++){
+   c.save();c.translate(m*T,t*T);block(0,0,T,T,colors[t]);
+   if(t===3){block(4,4,2,3,"#87a763");block(7,3,1,3,"#89aa63");}
+   if(t===4){block(5,11,7,2,"#2d6254");block(7,3,3,3,"#85ac70");block(5,6,7,3,"#669e6e");block(4,9,9,2,"#548e65");}
+   if(t===5){block(2,10,12,4,"#604f4a");block(4,6,8,5,"#a89179");block(6,4,4,3,"#ddc1a1");}
+   if(m&1)block(0,0,T,2,"#ffefd2");
+   if(m&2)block(T-2,0,2,T,"#ffefd2");
+   if(m&4)block(0,T-2,T,2,"#ffefd2");
+   if(m&8)block(0,0,2,T,"#ffefd2");
+   c.restore();
+ }
+ return image;
+}
+function read(){
+ const [x,y]=point,t=world.terrain[y][x];
+ $("readout").textContent="("+x+", "+y+")   ·   "+names[t]+"   ·   Höhe "+fmt(world.z[y][x],6)+"   ·   Feuchte "+fmt(world.wet[y][x],3)+"   ·   Maske "+world.mask[y][x]+"   ·   Tile "+world.tiles[y][x];
+}
+function mark(){
+ const [x,y]=point, g=overlay;
+ g.clear();
+ if(bridge){
+   g.fillStyle(0xd78655).fillRect(31*T,25*T,T,T);
+   g.lineStyle(2,0x542e21).strokeRect(31*T,25*T,T,T);
+ }
+ if($("path").checked && walk.steps>=0){
+   const pts=walk.path.map(([a,b])=>({x:(a+.5)*T,y:(b+.5)*T}));
+   g.lineStyle(8,0x33231e).strokePoints(pts,false);
+   g.lineStyle(4,0xffd5a5).strokePoints(pts,false);
+ }
+ for(const [a,b] of [START,END]){
+   g.fillStyle(0xfffaf0).fillCircle((a+.5)*T,(b+.5)*T,12);
+   g.fillStyle(0x922f20).fillCircle((a+.5)*T,(b+.5)*T,8);
+ }
+ g.lineStyle(4,0x241e1b).strokeRect(x*T-1,y*T-1,T+2,T+2);
+ g.lineStyle(2,0xffffff).strokeRect(x*T-1,y*T-1,T+2,T+2);
+ read();
+}
+function render(){
+ const seed=Math.max(0,Math.min(2147483647,Math.floor(+$("seed").value)||0));
+ $("seed").value=seed;
+ world=build(seed,sea,+$("scale").value,+$("octaves").value);
+ const open=world.open.map(r=>r.slice());
+ const possible=world.water[25][31];
+ bridge=possible && bridge;
+ if(bridge)open[25][31]=true;
+ walk=route(open);
+ if(map)map.destroy();
+ if(overlay)overlay.destroy();
+ map=scene.make.tilemap({data:world.tiles,tileWidth:T,tileHeight:T});
+ const set=map.addTilesetImage("terrain","terrain",T,T,0,0,0);
+ layer=map.createLayer(0,set,0,0);
+ const g=overlay=scene.add.graphics();
+ if(tab>0){
+   layer.setVisible(false);
+   const p=scene.add.graphics().setDepth(-1);
+   if(scene.fieldView)scene.fieldView.destroy();
+   scene.fieldView=p;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+     let value=0;
+     if(tab===1||tab===2){
+       const f=tab===1?world.z[y][x]:world.wet[y][x];
+       const u=Math.max(0,Math.min(1,f));
+       value=Phaser.Display.Color.GetColor(30+Math.round(222*u),45+Math.round(184*u),56+Math.round(132*u));
+     } else if(tab===3)value=walk.dist[y][x]>=0?0xefc489:open[y][x]?0x895f52:0x273b47;
+     else value=parseInt(colors[world.terrain[y][x]].slice(1),16);
+     p.fillStyle(value).fillRect(x*T,y*T,T,T);
+     if(tab===4)p.lineStyle(1,0x152732,.35).strokeRect(x*T,y*T,T,T);
+   }
+ }else if(scene.fieldView){scene.fieldView.destroy();scene.fieldView=null;}
+ $("level").value=fmt(sea);$("span").value=world.size+" Felder";$("layers").value=world.count;
+ $("route").textContent=walk.steps>=0?walk.steps+" Schritte":!open[24][17]?"Start blockiert":!open[24][54]?"Ziel blockiert":"Weg getrennt";
+ $("counts").textContent=walk.count+" erreichbar · "+(world.stats[0]+world.stats[1])+" Wasserfelder";
+ $("tip").textContent=bridge?"Der Steg ändert nur die Begehbarkeit. Höhe und Wasser bleiben erhalten.":"Vergleiche bei Seed 526 die Pegel 0,46 und 0,47. Setze dann bei 0,47 den Steg.";
+ $("repair").disabled=!possible;
+ $("repair").style.opacity=possible?1:.45;
+ $("repair").setAttribute("aria-pressed",bridge);
+ $("repair").textContent=bridge?"Steg entfernen":"Steg bei 31 / 25";
+ for(let i=0;i<tabs.length;i++)$("views").children[i].setAttribute("aria-pressed",i===tab);
+ const keys=tab===3?[["Erreichbar","#efc489"],["Getrennt","#895f52"],["Gesperrt","#273b47"]]:tab===1||tab===2?[[tab===1?"Tief":"Trocken","#1e2d38"],[tab===1?"Hoch":"Feucht","#fce5bc"]]:names.map((n,i)=>[n,colors[i]]);
+ $("legend").innerHTML=keys.map(([n,v])=>'<span><i style="background:'+v+'"></i>'+n+'</span>').join("");
+ mark();
+}
+function choose(next){sea=next;$("sea").value=Math.round(sea*1000);bridge=false;render();}
+function create(){
+ scene=this;
+ this.textures.addCanvas("terrain",atlas());
+ tabs.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>{tab=i;render()};$("views").appendChild(b)});
+ this.input.on("pointerdown",p=>{
+   const x=Math.floor(p.x/T),y=Math.floor(p.y/T);
+   if(x>=0&&x<W&&y>=0&&y<H){point=[x,y];mark()}
+ });
+ $("sea").oninput=()=>choose(+$("sea").value/1000);
+ $("low").onclick=()=>choose(.46);$("high").onclick=()=>choose(.47);$("limit").onclick=()=>choose(.4698);
+ $("repair").onclick=()=>{bridge=!bridge;render()};
+ $("west").onclick=()=>{point=[31,25];mark()};$("east").onclick=()=>{point=[32,25];mark()};
+ $("path").onchange=mark;
+ $("reset").onclick=()=>{$("seed").value=526;$("scale").value=16;$("octaves").value=4;$("path").checked=true;point=[31,25];tab=0;choose(.46)};
+ $("seed").onchange=()=>choose(sea);
+ $("next").onclick=()=>{$("seed").value=(+$("seed").value+1)%2147483648;choose(sea)};
+ for(let key of ["scale","octaves"])$(key).oninput=()=>choose(sea);
+ render();
+}
+if(typeof Phaser==="undefined" || typeof Island==="undefined"){
+ $("map").style.color="white";$("map").textContent="Phaser oder die lokale JavaScript-Datei fehlt. Öffne das Labor mit Internetzugang und der zugehörigen JS-Datei.";
+}else new Phaser.Game({type:Phaser.CANVAS,width:W*T,height:H*T,parent:"map",backgroundColor:"#285368",pixelArt:true,banner:false,scene:{create}});
+</script>
+</html>

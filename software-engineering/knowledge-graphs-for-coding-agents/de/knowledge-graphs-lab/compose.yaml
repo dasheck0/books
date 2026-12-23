@@ -1,0 +1,13 @@
+services:
+  memory:
+    build: .
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - snapshots:/lab/state
+    tmpfs:
+      - /tmp:mode=1777,size=32m
+volumes:
+  snapshots: {}

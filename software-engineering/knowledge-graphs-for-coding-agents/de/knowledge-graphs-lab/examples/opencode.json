@@ -1,0 +1,15 @@
+{
+  "mcp": {
+    "servers": {
+      "memory": {
+        "type": "local",
+        "command": [
+          "node",
+          "server.ts",
+          "nord",
+          "n18"
+        ]
+      }
+    }
+  }
+}

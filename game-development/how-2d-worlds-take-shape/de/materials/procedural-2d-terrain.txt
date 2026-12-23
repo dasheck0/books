@@ -1,0 +1,773 @@
+{"language":"de","topic":"Spieleprogrammierung","title":["Wie 2D-Welten","entstehen"],"subtitle":["Prozedurale Landschaften vom ersten","Höhenwert bis zur Phaser-Tilemap"],"intro":"Zwei Orte, eine Insel und ein Weg, der bei Flut verschwindet. An Insel 526 entwickelst du einen Generator, der Gelände formt, seine eigenen Karten prüft und sie mit Phaser darstellt.","note":"KI-generiert für die eigene Lektüre. Fehler möglich. Vor dem Zitieren Originale prüfen. Haftungshinweise und MIT-Lizenz am Ende.","edition":"Persönliche Ausgabe"}
+
+# Die Insel mit der Lücke | Was ein Landschaftsgenerator versprechen kann
+
+Du stehst am Anleger. Auf der anderen Seite der Insel wartet jemand auf die Post. Zwischen euch liegt ein kleines Waldstück, dahinter eine Wiese. Die beiden roten Punkte auf der Karte markieren eure Positionen. Du gehst nach Osten, weichst einmal kurz nach Süden aus und stehst nach 39 Schritten vor dem Empfänger.
+
+![Bei einem Meeresspiegel von 0,46 verbindet der helle Weg den Anleger A mit dem Ziel B. Jeder Schritt führt in genau eine Nachbarzelle.](figures/procedural-2d-terrain-island.png)
+
+Jetzt kommt die Flut. Der Wasserstand steigt von 0,46 auf 0,47. Die Küste rückt an ein paar Stellen ins Landesinnere. Der Anleger bleibt trocken. Das Ziel ebenfalls. Als du die nächste Lieferung losschickst, bleibt der Bote stehen.
+
+Wo würdest du zuerst nachsehen?
+
+Wenn du schon einmal ein Spiel gebaut hast, fallen dir vermutlich gleich ein paar Verdächtige ein. Die Wegsuche arbeitet noch mit dem alten Stand. Beim Austausch der Kacheln hat die Engine eine Kollisionsfläche gesetzt. Vielleicht ist der Bote breiter als der schmale Streifen Land, über den er gehen soll. All das könnte in einem Spiel passieren.
+
+Wir können zwei dieser Erklärungen in weniger als einer Minute aussortieren. Dazu lassen wir den Boten und die gesamte Grafik weg.
+
+## Ein Spiel, das auf kariertes Papier passt
+
+Zeichne zwei Punkte auf ein Stück Karopapier. Zwischen ihnen liegen 37 Kästchen Abstand in horizontaler Richtung. Du darfst von der Mitte eines Kästchens in die Mitte des nächsten gehen, wenn die beiden eine Kante teilen. Male Wasser und Felsen aus. Diese Felder sind gesperrt. Strand, Wiese und Wald bleiben frei.
+
+Das ist bereits ein vollständiges Modell unserer Zustellung. Es kennt keine Animation, keine Pixel und keinen Phaser-Code. Du könntest es mit einem Bleistift spielen. Sobald du mit dieser Regel einen Weg findest, muss eine Figur, die derselben Regel folgt, ihn gehen können. Wenn du dagegen alle vom Start erreichbaren Kästchen markiert hast und der Empfänger außerhalb bleibt, kann auch eine bessere Laufanimation nichts retten.
+
+Auf Insel 526 gibt es 72 Spalten und 48 Zeilen. Das erste Kästchen links oben hat die Adresse (0, 0). Nach rechts wächst x, nach unten y. Der Anleger liegt bei (17, 24), das Ziel bei (54, 24). Die Differenz von 37 ist die kürzeste denkbare Strecke. Dass wir zwei Schritte mehr brauchen, verrät schon erstaunlich viel über den Weg.
+
+Jeder Schritt nach Süden muss durch einen nach Norden ausgeglichen werden. Dieselbe Rechnung gilt für einen Schritt nach Westen, der uns vom Ziel entfernt. Bei nur zwei zusätzlichen Schritten bleibt genau ein solches Paar übrig. Tatsächlich gehen wir in Zeile 25 um ein Hindernis herum und kehren in Zeile 24 zurück. Wie viel Spielraum wir dafür haben, sieht man aus der Entfernung kaum.
+
+## Wer hat diese Insel gezeichnet?
+
+Die beiden Orte habe ich festgelegt. „Anleger“ ist vorerst nur ein Name. Auch die Regel, dass man im Wald laufen darf und im Wasser nicht, ist eine Entwurfsentscheidung. Die Umrisse der Insel, die Waldgrenze und die beiden kleinen Seen im Süden hat ein Programm berechnet. Die Zahl 526 bestimmt, welche von vielen möglichen Landschaften es für diesen Entwurf liefert.
+
+Diese Arbeitsteilung heißt *Procedural Content Generation*, kurz PCG. Du beschreibst eine Familie möglicher Inhalte durch Regeln und Daten. Ein Algorithmus erzeugt daraus konkrete Exemplare. Wie viel davon du ihm überlässt, entscheidest du bei jedem Teil der Welt neu. Ein handgebauter Hafen kann in einer generierten Bucht stehen. Ein ganzes Gebirge kann aus einer Formel entstehen, während der einzige Pass von Hand gesetzt wird.
+
+Stell dir vor, du verkaufst das Spiel mit dem Versprechen, jeden Morgen eine neue Insel erkunden zu können. Dafür könntest du am Abend vor Veröffentlichung tausend Inseln berechnen, die besten 60 auswählen und mit dem Spiel ausliefern. Oder das Spiel erzeugt jeden Morgen aus dem Datum eine Insel. Die Formel für das Gelände könnte in beiden Fällen dieselbe sein. Der entscheidende Unterschied ist, wer am Ende eine schlechte Karte aussortiert.
+
+Im ersten Fall kannst du selbst vor dem Bildschirm sitzen und sagen, dass die beiden letzten Buchten einander zu ähnlich sind. Im zweiten Fall braucht dein Spiel dafür eine Regel. Der Begriff „zu ähnlich“ wird dann unbequem. Vergleichst du die Fläche des Waldes, die Länge der Küste oder die Entscheidungen, die ein Spieler unterwegs treffen muss?
+
+Die [Einführung von Togelius, Shaker und Nelson](https://www.pcgbook.com/chapter01.pdf) ordnet solche Entwurfsentscheidungen ein. Für unsere Insel genügt vorerst eine Bedingung, bei der zwei Menschen mit demselben Karopapier zum selben Ergebnis kommen sollten.
+
+> Der Bote muss den Auftrag zu Fuß erledigen können. Er startet im Westen und darf weder schwimmen noch über eine Ecke springen.
+
+## Drei Karten für denselben Ort
+
+Um den Fehler zu verstehen, legen wir drei Blätter übereinander. Auf dem untersten steht für jedes Feld eine Zahl. Sie beschreibt, wie hoch das Gelände dort liegt. Diese Zahlen sind relative Werte. Ein Unterschied von 0,01 hat in unserem Spiel keine festgelegte Entsprechung in Metern.
+
+Auf dem zweiten Blatt steht, was sich an dem Ort befindet. Aus der Höhe und einigen weiteren Informationen wird zum Beispiel Strand. Auf dem dritten Blatt steht, wie diese Stelle aussieht. Ein Strand mit Wasser im Norden braucht eine andere Grafik als ein Strand mit Wasser im Süden. Dennoch darfst du auf beiden gehen.
+
+Jetzt legst du einen Steg über eine schmale Wasserstelle. Welches Blatt musst du ändern? Würdest du den Boden anheben, könntest du versehentlich eine Meeresbucht abschließen. Würdest du nur Bretter malen, sähe der Spieler einen Weg, den der Bote nicht benutzen kann.
+
+Es fehlt eine Information, die auf keinem der drei Blätter vollständig beschrieben ist. Was darf *diese Figur* an diesem Ort tun? Für den Boten ist der Steg eine Verbindung. Für ein Boot kann derselbe Steg ein Hindernis sein. Darum werden wir zwischen dem Gelände und seiner Darstellung eine eigene Bewegungsregel einziehen. Sie lässt uns später prüfen, ob der Fehler bereits in der Welt steckt oder erst beim Zeichnen entsteht.
+
+## Eine Karte zum Mitlesen
+
+Wenn du die HTML-Datei neben dem Buch im Browser öffnest, siehst du die Insel aus der ersten Abbildung. Wähle 0,47 und anschließend die Ansicht „Erreichbar“. Der helle Bereich endet westlich des Ziels. Schalte zurück auf 0,46. Plötzlich ist fast die gesamte zusammenhängende Landfläche hell. Mit „Zurück zu Insel 526“ stellst du den Ausgangszustand wieder her.
+
+Du kannst das Buch auch ohne das Labor lesen. Die Karten und Messwerte stammen aus dem beigefügten JavaScript-Programm. Die Postgeschichte ist erfunden. Die Figur ist im Labor durch Start, Ziel und Weg vertreten. Die zwei Stunden sind für Lesen, Nachrechnen und ein paar kurze Versuche gedacht. Eine eigene Phaser-Anwendung aufzusetzen, ist darin nicht eingeplant.
+
+Für den nächsten Versuch ändern wir etwas, das mit der Geografie überhaupt nichts zu tun haben sollte. Auf der Wiese sollen Blumen wachsen. Am nächsten Morgen liegt der Hafen im Wasser.
+
+# Wo der Zufall wohnt | Seeds, Koordinaten und reproduzierbare Welten
+
+Du hast dem Generator nur eine einzige Frage hinzugefügt. Wenn ein Feld Wiese ist, soll er würfeln, ob dort eine Blume wächst. Die Blume hat keine Kollision und wirft keinen Schatten. Trotzdem verändert sich beim nächsten Start die Küste. In beiden Speicherständen steht 526.
+
+Der Fehler ist leichter zu sehen, wenn du dir die Zufallszahlen als gedruckte Liste vorstellst. Du bekommst eine Rolle Papier. Oben stehen 0,72, 0,18, 0,81 und 0,33. Immer wenn du eine Zahl brauchst, reißt du den obersten Streifen ab.
+
+Die erste Fassung des Generators nimmt pro Feld einen Streifen. Alles unter 0,50 wird Wasser. Damit erhältst du Land, Wasser, Land, Wasser. In der zweiten Fassung ist das erste Feld ebenfalls Land. Jetzt ziehst du einen weiteren Streifen für die Blume. Die 0,18 entscheidet über ihre Farbe oder ihr Vorkommen. Für das zweite Feld bleibt die 0,81. Wo gestern Wasser war, liegt heute Land.
+
+Beide Rollen waren identisch bedruckt. Du hast die zweite anders gelesen.
+
+## Was ein Seed tatsächlich festlegt
+
+Ein Pseudozufallszahlengenerator ist ein kleines System mit einem inneren Zustand. Aus diesem Zustand berechnet er eine Ausgabe und einen Folgezustand. Der *Seed* ist der Ausgangswert, aus dem er seinen Anfangszustand ableitet. Derselbe Algorithmus liefert bei gleichem Anfangszustand und derselben Abfolge von Aufrufen dieselbe Zahlenfolge.
+
+Für die Verteilung von Beute in einer Truhe kann das sehr angenehm sein. Du ziehst nacheinander Gegenstände aus einer Liste. Schon die Reihenfolge der Ziehungen bedeutet etwas. Bei einer Landschaft möchte ich dagegen wissen, wie hoch der Boden an einer bestimmten Stelle ist. Ob sich ein Spieler dieser Stelle von links oder von rechts nähert, sollte die Antwort nicht ändern.
+
+Man kann zunächst zwei Rollen Papier verwenden. Auf der einen steht „Gelände“, auf der anderen „Blumen“. Ein zusätzlicher Wurf für Blumen verändert die Küste jetzt nicht mehr. Was passiert aber, wenn du die rechte Hälfte der Insel zuerst berechnest? Die erste Zahl der Geländerolle geht an einen anderen Ort. Für eine große Welt, deren Ausschnitte nach Bedarf geladen werden, reicht die Trennung nach Aufgaben allein nicht aus.
+
+## Eine Zahl mit Adresse
+
+Stell dir statt der Papierrolle einen riesigen Karteikasten vor. Die Karte für eine Landschaft trägt vier Angaben. Welt 526, Spalte 31, Zeile 25, Fach 1. Du schlägst die Karte auf, liest eine Zahl und legst sie zurück. Du kannst dieselbe Karte hundertmal aufschlagen. Du kannst die Nachbarkarte zuerst lesen. Das Ergebnis bleibt gleich.
+
+Das Programm enthält keine Milliarden von Karteikarten. Eine Funktion berechnet die Zahl direkt aus der Adresse. In der Begleitdatei heißt sie *sample*. Du kannst sie wie folgt aufrufen.
+
+~~~
+const a = Island.sample(526, 31, 25, 1);
+const b = Island.sample(526, 31, 25, 11);
+const c = Island.sample(526, 31, 25, 1);
+~~~
+
+Gerundet bekommst du für a die Zahl 0,751571 und für b die Zahl 0,726806. Der Wert von c ist exakt derselbe wie der von a. Dass a und b hier nahe beieinanderliegen, hat keine fachliche Bedeutung. Zwei verschiedene Adressen dürfen ähnliche Werte liefern.
+
+Das vierte Argument nennen wir *Kanal*. Es erlaubt uns, an derselben Koordinate mehrere Entscheidungen zu treffen. Wir reservieren die Kanäle 1 bis 4 für die Form der Landschaft, 11 bis 13 für die Feuchte. Ein weiterer Kanal kann später bestimmen, welche von vier Grasgrafiken wir zeichnen. Den Kanal für die Blumen kannst du ergänzen, ohne den für die Höhe anzufassen.
+
+![Gleicher Seed und gleicher Gitterabstand. Links stammen die Stützwerte aus Kanal 1, rechts aus Kanal 11. Helle Bereiche stehen jeweils für hohe Werte.](figures/procedural-2d-terrain-seed.png)
+
+Was würde passieren, wenn wir für Höhe und Feuchte einfach dieselbe Zahl verwendeten? Dann wäre der höchste Ort zwangsläufig auch der feuchteste. Schon beim Schreiben der ersten Vegetationsregel hättest du eine sehr spezielle Klimatheorie eingebaut. Getrennte Kanäle erlauben uns, später ausdrücklich zu entscheiden, ob und wie beide Größen zusammenhängen sollen. Sie sind kein mathematischer Nachweis statistischer Unabhängigkeit.
+
+## Wie aus einer Adresse ein Bruch wird
+
+Für die Form der Insel kannst du die einzelnen Rechenschritte in *sample* zunächst überspringen. Eine Zeile lohnt sich trotzdem. In ihr steckt die Erklärung dafür, warum der Generator beim Würfeln niemals genau eins liefert.
+
+~~~
+const unsigned = mixed >>> 0;
+const value = unsigned / 4294967296;
+~~~
+
+Vor dieser Stelle hat die Funktion die vier Eingaben durch mehrere ganzzahlige Rechenoperationen gemischt. Der erste Ausdruck interpretiert das Ergebnis als vorzeichenlose 32-Bit-Zahl. Der kleinste mögliche Wert ist null, der größte 4.294.967.295. Wir teilen durch die Zahl der möglichen Werte, also durch eine Zahl mehr als den größten Zähler.
+
+Damit liegt das Ergebnis im Intervall von null einschließlich bis eins ausschließlich. Multiplizierst du es mit vier und rundest ab, erhältst du einen Index zwischen null und drei. Genau das brauchst du für vier Grasgrafiken. Mit gewöhnlichem Runden würdest du am oberen Ende manchmal eine fünfte Grafik verlangen.
+
+Für die Multiplikationen im Mischer verwendet die Implementierung [Math.imul](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/imul). Damit ist festgelegt, dass nur das 32-Bit-Ergebnis der ganzzahligen Multiplikation zählt. Das hat eine praktische Grenze. Wenn du Koordinaten als 32-Bit-Werte verarbeitest, können sich Adressen nach einer ganzen Periode wiederholen. Und wenn du hier direkt 3,1 und 3,9 als x übergibst, verschwindet der Nachkommateil bei der Umwandlung. Unsere Karteikarten sitzen deshalb an ganzzahligen Adressen.
+
+## Warum der Spielstand mehr als eine Zahl braucht
+
+Dein Kollege ändert die Waldgrenze. Feuchte ab 0,52 soll jetzt für Wald reichen, bisher waren es 0,55. Du lädst eine Insel aus der letzten Woche. Ihre Küste sieht vertraut aus, die Lichtung vor deinem Haus ist verschwunden. Mit dem Zufall ist alles in Ordnung.
+
+Der Seed wählt eine Welt innerhalb eines Rezepts. Das Rezept selbst hast du gerade geändert. Für ein gespeichertes Spiel brauchst du eine Entscheidung darüber, was in diesem Fall erhalten bleiben soll.
+
+Bei einer täglichen Herausforderung kannst du die Version des Generators zusammen mit dem Seed, der Kartengröße und allen Parametern ablegen. Dann musst du die alte Version weiter ausführen können. Für eine kleine, dauerhaft bewohnte Insel könnte es einfacher sein, die endgültigen Geländedaten zu speichern. Bei 3.456 Feldern und einer Byte-Zahl pro Geländetyp sind das zunächst 3.456 Byte. Bäume mit eigenem Zustand, Zeitangaben und Gebäude kommen hinzu.
+
+Für eine große Welt bietet sich eine Mischung an. Du rekonstruierst das ursprüngliche Gelände aus einem versionierten Rezept. Danach spielst du die Änderungen des Spielers ein. Eine gefällte Eiche, eine gebaute Brücke und ein abgebauter Felsen werden Teil der Geschichte dieses Ortes. Ein späterer Versionswechsel muss klären, was mit einer Brücke geschieht, wenn unter ihr kein Wasser mehr liegt.
+
+Für uns ist ein engerer Vertrag ausreichend. Wir können jede Zahl an jeder Adresse wiederfinden. Jetzt müssten wir nur noch die richtigen Zahlen auf die Karte schreiben.
+
+Wenn du jeder Zelle direkt ihren eigenen Wert aus *sample* gibst, erhältst du ein Bild, das eher an einen schlecht eingestellten alten Fernseher erinnert als an eine Insel. Der Grund liegt in einer Eigenschaft, an der wir gerade sorgfältig gearbeitet haben. Der Nachbar hat seine eigene Adresse. Noch gibt es keinen Anlass, warum er dir ähnlich sein sollte.
+
+# Vom Rauschen zur Landschaft | Wie Nachbarn einander ähnlich werden
+
+Du fliegst über eine echte Küste. Unter dir ist Wasser. Wenn du dich einen Meter weiterbewegst, ist unter dir mit hoher Wahrscheinlichkeit immer noch Wasser. Nach hundert Kilometern ist diese Vermutung deutlich weniger nützlich. Der Abstand zwischen zwei Orten verrät dir etwas darüber, wie ähnlich sie einander sein dürften.
+
+Wir haben im letzten Kapitel jede Kachel einzeln gewürfelt. Wenn bei einem idealisierten unabhängigen Münzwurf die Hälfte aller Felder Wasser wird, liegt die Chance für Wasser auch direkt neben einem Wasserfeld bei einer Hälfte. Das Problem ist nicht die Menge des Wassers. Es ist die Anordnung.
+
+![Dasselbe Adressverfahren liefert links für jede Kachel einen eigenen Wert. Rechts teilen sich viele Kacheln dieselben vier Stützwerte. Die Flächen werden zusammenhängend.](figures/procedural-2d-terrain-noise.png)
+
+In der rechten Hälfte der Abbildung kannst du größere helle und dunkle Gebiete erkennen. Die einfachste Erklärung für diesen Unterschied lebt auf einer einzigen Linie.
+
+## Zwei Vermessungspfähle
+
+Stell dir eine Straße vor. Bei Meter null misst du eine relative Höhe von 0,20. Sechzehn Meter weiter beträgt der Wert 0,80. Du sollst die Höhe bei Meter vier schätzen. Wenn die Straße gleichmäßig ansteigt, hast du dort ein Viertel des gesamten Höhenunterschieds zurückgelegt.
+
+Die Differenz zwischen den Enden beträgt 0,60. Davon nimmst du ein Viertel und addierst die 0,15 zum Anfangswert. Ergebnis 0,35. Du kannst dieselbe Rechnung für jeden beliebigen Punkt zwischen den beiden Pfählen wiederholen.
+
+~~~
+const mix = (a, b, t) => a + (b - a) * t;
+mix(0.20, 0.80, 4 / 16);  // 0.35
+~~~
+
+Das ist *lineare Interpolation*. Der Parameter t gibt an, welchen Anteil des Weges du zurückgelegt hast. Bei null erhältst du den linken Wert, bei eins den rechten. Dazwischen musst du keine neuen Zahlen würfeln. Dadurch erhalten zwei nahe Punkte fast dieselbe Höhe.
+
+Setze bei Meter 32 einen dritten Pfahl. Er steht auf Höhe 0,40. Wenn du die Strecke zeichnest, hast du bei Meter 16 eine scharfe Spitze. Von links kommst du mit konstanter Steigung, rechts gehst du sofort mit konstanter Neigung bergab. Stell dir vor, dass sich dieses Muster auf der ganzen Karte alle 16 Felder wiederholt. Du würdest das Messgitter stellenweise noch im Gebirge sehen.
+
+## Warum der Anfang langsam sein darf
+
+Die Höhe der Pfähle soll bleiben. Wir ändern nur, wie schnell wir uns beim Rechnen vom ersten zum zweiten Wert bewegen. In der Nähe eines Pfahls soll eine kleine Ortsänderung zunächst kaum etwas bewirken. In der Mitte holen wir auf. Kurz vor dem nächsten Pfahl werden wir wieder langsam.
+
+Eine gebräuchliche Funktion dafür ist *smoothstep*. In unserer Datei heißt sie *fade*.
+
+~~~
+const fade = t => t * t * (3 - 2 * t);
+mix(0.20, 0.80, fade(4 / 16));  // 0.29375
+~~~
+
+Ein Viertel des Weges entspricht jetzt erst 0,15625 des Höhenunterschieds. In der Mitte treffen beide Verfahren wieder aufeinander. An den Enden läuft die Kurve waagerecht aus. Wenn dort der nächste Abschnitt beginnt, startet auch dieser waagerecht. Die scharfe Ecke verschwindet.
+
+![Beide Kurven treffen dieselben drei Beispielwerte. Rechts ändert sich die Steigung am mittleren Pfahl ohne Sprung. Die waagerechte Achse zählt Felder.](figures/procedural-2d-terrain-ease.png)
+
+Das ist eine bewusste Formannahme. Wenn du eine geradlinige Rampe bauen willst, ist die Gerade perfekt. Für weiche Hügel ist die zweite Kurve oft überzeugender. Wer pauschal jede Interpolation glättet, wundert sich später, warum an jedem Messpunkt ein kleines Plateau entsteht.
+
+## Vier Ecken reichen für eine Fläche
+
+Nimm vier Pfähle an den Ecken eines Quadrats. Oben links steht 0,20, oben rechts 0,80, unten links 0,60 und unten rechts 0,40. Du stehst horizontal in der Mitte, vertikal ein Viertel des Weges vom oberen Rand entfernt.
+
+Rechne erst auf der oberen Kante. In der Mitte liegen 0,50. Auf der unteren Kante ebenfalls. Egal, wie weit du jetzt nach unten gehst, entlang dieser Mittellinie kommt immer 0,50 heraus. Das klingt trivial. Es ist ein guter Test für eine Implementierung, in der man leicht die untere linke Ecke mit der oberen rechten verwechselt.
+
+Verschiebe die Figur jetzt ganz an den linken Rand. Oben erhältst du 0,20, unten 0,60. Auf einem Viertel der Strecke liegt bei linearer Rechnung 0,30, mit unserer weichen Kurve 0,2625. Damit hast du eine zweite Testposition, an der die Wahl der Kurve sichtbar wird.
+
+Das Programm macht dreimal dieselbe kleine Rechnung. Zuerst zweimal in x-Richtung, dann einmal zwischen den Ergebnissen in y-Richtung.
+
+~~~
+const top = mix(at(i,j), at(i+1,j), tx);
+const bottom = mix(at(i,j+1), at(i+1,j+1), tx);
+return mix(top, bottom, ty);
+~~~
+
+Hier stehen i und j für die Nummern der Gitterlinien links und oberhalb der betrachteten Position. Die Funktion *at* holt den Wert eines Pfahls mit *sample*. In tx und ty stehen die bereits geglätteten Anteile. Dieses Verfahren heißt *Value Noise*, weil an den Gitterpunkten Werte liegen, zwischen denen wir vermitteln.
+
+An der gemeinsamen Kante zweier Quadrate benutzt das linke Quadrat seine rechten Pfähle und das rechte Quadrat seine linken. An beiden Stellen fragst du dieselben Adressen ab. Deshalb bekommst du keinen Riss. Diese kleine Eigenschaft wird uns später erlauben, weit entfernte Kartenteile unabhängig voneinander zu erzeugen.
+
+## Die Rechnung für das Feld (31, 25)
+
+Jetzt wechseln wir von den ausgedachten Pfählen zurück auf unsere konkrete Insel. Der Abstand der großen Gitterlinien beträgt 16 Felder. Teile 31 durch 16. Du bekommst 1,9375. Das Feld liegt zwischen Gitterlinie 1 und 2, schon sehr nahe an der rechten Seite. Für y erhältst du 25 geteilt durch 16, also 1,5625.
+
+Die vier Adressen für Kanal 1 sind damit (1, 1), (2, 1), (1, 2) und (2, 2). Die zugehörigen Zahlen lauten gerundet so.
+
+~~~
+             x = 1        x = 2
+y = 1        0.102361     0.020590
+y = 2        0.977610     0.140644
+~~~
+
+Die linke untere Ecke ist fast eins. Könnte unser Feld deshalb auf einem Berg liegen? Rechne nach, wie viel Einfluss diese Ecke überhaupt noch hat. Nach *fade* wird aus dem horizontalen Anteil 0,9375 ungefähr 0,98877. Damit stammen fast 99 Prozent des jeweiligen Zwischenwerts von rechts.
+
+Oben ergibt sich rund 0,021508, unten 0,150043. Der geglättete vertikale Anteil beträgt etwa 0,59326. Dazwischen landen wir bei 0,097763. Das ist der erste Beitrag zur Höhe unseres späteren Engpasses. Falls du dich fragst, wie daraus ein Wert nahe 0,47 werden soll, bist du an der richtigen Stelle.
+
+## Wie groß ist ein Hügel?
+
+Halte die Karte und den Seed fest. Ändere nur den Abstand der Pfähle von 16 auf vier. Du fragst jetzt auf derselben Strecke viermal so viele Gitterintervalle ab. Ein Muster, das vorher einen großen Teil der Insel ausfüllte, passt plötzlich in eine Bucht.
+
+![Beide Bilder benutzen Kanal 1. Rechts passen viermal so viele Gitterintervalle auf dieselbe Strecke. Die einzelnen Strukturen werden kleiner.](figures/procedural-2d-terrain-scale.png)
+
+Die *Frequenz* beschreibt hier, wie schnell sich die Eingabekoordinate des Rauschens verändert, wenn du über die Welt gehst. Oft steht in einer Bibliothek ein Ausdruck wie noise(x mal Frequenz, y mal Frequenz). Unser Generator teilt stattdessen durch den Gitterabstand. Ein Abstand von 16 entspricht einem Faktor von 1/16.
+
+Wer von „mehr Noise“ spricht, kann zwei sehr verschiedene Wünsche haben. Die Küste soll öfter ihre Richtung ändern. Dann brauchst du feinere räumliche Strukturen. Oder die Berge sollen höher werden. Dann willst du den Einfluss der vorhandenen Strukturen verstärken. Diese zweite Größe nennt man *Amplitude*. Wenn du beide gleichzeitig änderst, weißt du nachher kaum, wodurch die gewünschte Bucht entstanden ist.
+
+## Große Formen behalten, kleine hinzufügen
+
+Stell dir vor, die erste Zeichnung der Insel ist im Grunde gut. Du magst die beiden breiten Landzungen. Nur die Küste sieht aus, als hätte jemand mit einem sehr dicken Stift gezeichnet. Du möchtest mit einem dünneren Stift ein paar Kerben ergänzen.
+
+Für die erste Ebene nehmen wir den Abstand 16 und das Gewicht 1. Dazu kommt eine zweite Ebene mit Abstand 8 und Gewicht 0,5. Es folgen die Abstände 4 und 2 mit Gewichten 0,25 und 0,125. Jede Ebene benutzt einen eigenen Kanal. Das größere Gewicht der ersten Ebene sorgt dafür, dass die Grundform erkennbar bleiben kann.
+
+Von einer Ebene zur nächsten verdoppelt sich die Frequenz. Daher der Name *Oktave*. Den Frequenzfaktor nennt man in vielen Werkzeugen *Lacunarity*, den Faktor für das nächste Gewicht *Gain* oder *Persistence*. Bei uns sind das 2 und 0,5. Die Summe mehrerer so gestaffelter Rauschfelder findest du in der Spieleentwicklung häufig unter dem Namen *fractal Brownian motion*, kurz fBm. Hier verwenden wir eine endliche, vereinfachte Variante für Gelände.
+
+Warum teilen wir die Summe anschließend durch 1,875? Nimm an, alle vier Ebenen hätten zufällig am selben Ort den Wert 0,5. Die gewichtete Summe wäre 0,9375. Wenn du sie ungeprüft als Höhe verwendest, steigt das Land allein deshalb auf, weil du mehr Ebenen berechnet hast. Mit der Division bleibt in diesem Beispiel 0,5 erhalten.
+
+~~~
+Abstand     Wert         Gewicht
+16          0.097763     1
+ 8          0.396260     0.5
+ 4          0.721529     0.25
+ 2          0.449091     0.125
+
+Gewichtete Summe / 1.875 = 0.283953
+~~~
+
+Das sind wieder die Werte für (31, 25). Durch die Normierung bleibt das gemischte Feld im gleichen möglichen Zahlenbereich. Seine Verteilung kann sich trotzdem ändern. Wenn hohe und niedrige Beiträge einander ausgleichen, häufen sich mittlere Werte. Ein fester Wasserstand kann damit plötzlich größere Flächen treffen.
+
+![Seed 526 bei Pegel 0,46. Mit jeder Stufe kommt ein feineres Feld hinzu. Die übrigen Regeln bleiben gleich. Schon eine schwache Ebene verändert den kürzesten Weg.](figures/procedural-2d-terrain-octaves.png)
+
+Mit drei Ebenen geht der Bote geradeaus. Mit der vierten Ebene muss er ausweichen. Die feinste Schicht trägt nur ein Fünfzehntel zum gewichteten Mittel bei. Warum kann so wenig so viel ausrichten? Wenn deine Sohle einen Millimeter über der Wasseroberfläche ist, genügt eine sehr kleine Welle.
+
+## Und was ist mit Perlin Noise?
+
+Bei *Gradient Noise*, zu dessen bekanntesten Vertretern Perlin Noise gehört, steht am Gitterpunkt eine Richtung. Ein naher Ort bekommt einen Beitrag daraus, wie sein Versatz zum Gitterpunkt zu dieser Richtung passt. Zwischen den Beiträgen wird wieder weich vermittelt. Die Vorstellung von Pfählen mit festen Höhen passt dann nur noch eingeschränkt. Du kannst dir kleine geneigte Flächen vorstellen, die sich überlagern.
+
+Wenn du das Verfahren wechselst, miss zuerst die tatsächlichen Ausgaben auf deinem Kartenausschnitt. Eine Funktion, die Werte um null liefert, lässt sich nicht ohne Weiteres an dieselben Schwellen anschließen wie unser Feld zwischen null und eins. Selbst mit einer passenden Umrechnung können sich Häufigkeit und Ausrichtung der Strukturen ändern.
+
+Für eine anschauliche Vertiefung zeigen die Kapitel über [Noise](https://thebookofshaders.com/11/) und [fBm](https://thebookofshaders.com/13/) den Unterschied. Die entscheidende Frage für unser Spiel bleibt bei beiden Verfahren dieselbe. Welche Teile der Landschaft möchte ich kontrollieren, auch wenn der Seed wechselt?
+
+# Wo das Meer beginnt | Höhenfeld, Inselform und die Wirkung einer Schwelle
+
+Nimm das fertige Rauschfeld und färbe alle Werte unterhalb einer Grenze blau. Du bekommst Küsten. Was du nicht bestellt hast, ist ein Landstreifen, der am linken Bildschirmrand endet und sich gedanklich jenseits der Karte fortsetzt. Für einen Ausschnitt aus einem Kontinent wäre das plausibel. Für ein Boot, das außen um die ganze Insel fahren soll, ist es ein Problem.
+
+Der Generator hatte bislang keinen Grund zu wissen, wo die Mitte der Karte liegt. Jede Adresse galt gleich viel. Jetzt geben wir der Welt eine grobe geografische Absicht. Im Zentrum soll Land wahrscheinlicher sein, nach außen hin Wasser.
+
+![Links ist das gemischte Feld bereits auf die gewünschte Grundhöhe verschoben. Rechts senkt die Entfernung zum Zentrum das Gelände ab. Der äußerste Ring wird zusätzlich als Meer festgelegt.](figures/procedural-2d-terrain-edge.png)
+
+## Was eine Höhenkarte in einem 2D-Spiel bedeutet
+
+Eine Höhenkarte, auf Englisch *heightmap*, ordnet jeder Position eine Zahl zu. Du kannst sie als Helligkeit darstellen. Du kannst daraus aber auch ableiten, wo ein See liegt, auf welchem Feld ein bestimmtes Kraut wächst oder wie weit eine Figur sehen kann. Für keine dieser Regeln brauchst du eine 3D-Kamera.
+
+Behalte die Höhe als Zahl, auch wenn du schon eine Wiese gezeichnet hast. Angenommen, zwei Wiesenfelder liegen auf 0,48 und 0,65. Bei einem Wasserstand von 0,46 sehen sie möglicherweise identisch aus. Bei 0,50 verschwindet eines davon. In einem Speicherstand, der nur „Wiese“ enthält, ist die Information für diese Entscheidung verloren.
+
+## Ein Berg unter der ganzen Karte
+
+Denke an eine leicht gewölbte Tischplatte. Du legst die unregelmäßige Oberfläche aus dem letzten Kapitel darauf. Die Tischplatte legt fest, wo ungefähr die Mitte des Landes liegt. Das Rauschen entscheidet, wie die Küste im Detail verläuft.
+
+Wir beginnen mit der Position innerhalb des Rechtecks. Wir betrachten jede Kachel in ihrer Mitte. Das Zentrum von Zelle null liegt deshalb bei einem halben Feld. Für eine 72 Felder breite Karte liegt die geometrische Mitte bei 36. Ziehen wir diese Mitte ab und teilen durch die halbe Breite, erhalten wir eine Zahl nahe minus eins links, null im Zentrum und nahe plus eins rechts. In y-Richtung rechnen wir genauso mit der halben Höhe.
+
+~~~
+const dx = (2*x + 1 - W) / W;
+const dy = (2*y + 1 - H) / H;
+const d2 = dx*dx + dy*dy;
+const z = 0.61 + 0.62*(f - 0.5) - 0.32*d2;
+~~~
+
+Lies die letzte Zeile von links nach rechts. Bei einem durchschnittlichen Beispielwert f von 0,5 und genau im geometrischen Zentrum begännen wir auf 0,61. Das gemischte Rauschen darf die Oberfläche um bis zu 0,31 anheben oder absenken. Davon ziehen wir den Einfluss der Entfernung ab.
+
+Das Quadrat der Entfernung wächst zunächst langsam. Auf halbem Weg vom Zentrum zum rechten Rand liegt die Absenkung entlang der Mittelachse erst bei 0,08. Am theoretischen rechten Rand liegt sie bei 0,32. Weiter außen verliert die Insel schnell an Höhe. In den Ecken addieren sich die beiden Beiträge.
+
+Weshalb teilen wir x und y durch unterschiedliche Zahlen? Unser Rechteck ist breiter als hoch. Derselbe relative Abstand umfasst horizontal mehr Kacheln. Die Grundform wird also in Kartenkoordinaten eine Ellipse. Für eine kreisrunde Vulkaninsel könntest du beide Richtungen durch dieselbe Länge teilen. Dann bliebe links und rechts mehr Wasser übrig. Der Entwurf steckt bereits in der Wahl der Maßeinheit.
+
+Die Zahlen 0,61, 0,62 und 0,32 sind die Einstellungen für dieses Beispiel. Du kannst sie wie drei Schieberegler lesen. Die erste verschiebt die gesamte Landschaft nach oben oder unten. Die zweite verändert den Abstand der Hügel und Senken vom Grundniveau. Die dritte macht das außen liegende Land teurer, weil es einen immer größeren Höhenverlust ausgleichen muss.
+
+## Der letzte Rechenschritt für unseren Engpass
+
+Das Feld (31, 25) hat dx gleich −0,125 und dy gleich 0,0625. Die quadrierten Werte addieren sich zu 0,01953125. Der Abzug für die Lage auf der Insel beträgt damit gerade 0,00625.
+
+Setze den gemischten Wert 0,2839527423 ein. Du erhältst ungefähr 0,4698007002. Jede Ziffer dieser Zahl lässt sich jetzt auf eine Entscheidung zurückführen. Auf den Seed, die vier Abstände, die Gewichtung, die Lage auf der Insel und die drei Parameter der letzten Formel.
+
+Ein Schritt nach rechts ergibt etwa 0,4700948427. Das ist eine lächerlich kleine Differenz, solange du über Hügelformen sprichst.
+
+![Ausschnitt um den Engpass bei Pegel 0,47. Die Zeilennummern stehen links. Dunkle Felder sind Wasser. Die beiden umrandeten Werte würden auf zwei Nachkommastellen gleich aussehen.](figures/procedural-2d-terrain-pass.png)
+
+Schau auf die mittlere Zeile. Links von der Trennstelle liegt trockenes Land. Rechts ebenfalls. In Spalte 31 fällt das Gelände gerade unter den Wasserstand. Angrenzende tiefe Felder im Norden und Süden schließen die Lücke im Wasser. Ob ein weiter Umweg um diese Stelle existiert, kannst du aus diesem Ausschnitt noch nicht entscheiden.
+
+## Die gefährlichste Zeile des Generators
+
+~~~
+const flooded = z < sea;
+~~~
+
+Aus zwei fast gleichen Zahlen werden zwei verschiedene Welten. An dieser Stelle verwandeln wir ein kontinuierlich vorgestelltes Feld in eine diskrete Eigenschaft. Es gibt an jedem abgetasteten Ort genau zwei Antworten. Wie weit eine Zahl von der Grenze entfernt liegt, spielt für die Entscheidung keine Rolle mehr.
+
+Wähle im Labor die Voreinstellung 0,4698. Die linke der beiden markierten Kacheln ragt um ungefähr 0,0000007 heraus. Die Route ist offen. Bei 0,47 ist sie gesperrt. Du kannst beide Messwerte auf zwei Nachkommastellen runden und wirst an beiden Stellen dasselbe sehen. Darum rundet das Labor erst für die Anzeige und zeigt am ausgewählten Ort sechs Nachkommastellen.
+
+Ein viel größerer Eingriff wäre es, schon das Höhenfeld auf zwei Stellen zu runden. Dann würden beide Kacheln auf 0,47 liegen. Wegen des strengen Kleinerzeichens wären beide trocken. Mit einem Kleiner-oder-gleich-Zeichen wären beide nass. Du hast durch die Präzision des Speicherformats eine Spielregel eingeführt.
+
+Eine diskrete Höhe kann für ein Spiel mit sichtbaren Terrassen genau richtig sein. Dann entscheide bewusst, ob etwa zwölf Stufen ausreichen und ob die Flut eine ganze Stufe gleichzeitig überschwemmen soll. Der Fehler bestünde darin, eine solche Entscheidung beiläufig dem Export eines Graustufenbildes zu überlassen.
+
+## Warum ein Rand aus Wasser noch keine Insel garantiert
+
+Kann eine Kachel am Rand trotz Absenkung trocken bleiben? Am theoretischen Rand der Mittelachse kann bei einem sehr hohen Rauschwert die Rechnung 0,61 plus 0,31 minus 0,32 ergeben. Das sind 0,60. Bei einem Pegel von 0,46 reicht die Wölbung allein also nicht als Garantie für Wasser.
+
+Im Programm ist die äußerste Reihe aus diesem Grund immer Wasser. Die Regel steht getrennt von der Höhenberechnung. Du kannst an der Grenze eine hohe Zahl messen und trotzdem Meer vorfinden. Das ist in dieser kleinen Welt ein absichtlich erzwungener Rand. Wenn du möchtest, dass schon die Höhe am Rand garantiert unter den Meeresspiegel fällt, kannst du in einem äußeren Streifen die Höhe allmählich zu einem festen tiefen Wert überblenden.
+
+Der Wasserring garantiert dem Boot eine durchgehende äußere Verbindung, sofern es genau ein Feld breit ist und alle Wasserfelder befahren darf. Für den Boten garantiert er weder eine einzige Insel noch einen Weg zwischen zwei Orten. Selbst die Abbildung am Kapitelanfang enthält im Westen einen kleinen getrennten Landfleck. Wir sprechen in der Geschichte trotzdem von einer Insel. Im Programm müssen wir präziser sein, sobald es darauf ankommt.
+
+## Kann ich genau 40 Prozent Land bestellen?
+
+Wenn du bei jedem Seed 0,46 einstellst, bekommst du verschiedene Landanteile. Vielleicht verlangt dein Spiel aber eine feste Menge bebaubarer Fläche. Dann kannst du den Zusammenhang umdrehen.
+
+Nimm zum Rechnen zehn unterschiedliche Höhen. Sortiere sie aufsteigend. Sollen vier Felder trocken bleiben, kannst du den Wasserstand zwischen die sechste und siebte Höhe legen. Dann liegen genau sechs Werte darunter. Bei tausenden Feldern heißt derselbe Gedanke, eine passende Stelle in der sortierten Verteilung zu wählen. Diesen Stellenwert beschreibt ein *Quantil*.
+
+Gleiche Höhen an der Grenze können die exakte Aufteilung verhindern. Zwangswasser am Rand gehört vorher aus der Auswahl herausgerechnet. Und wenn du vier bebaubare Felder brauchst, zählen Felsen nicht mit. Die gewünschte Größe bestimmt, welche Zahlen du überhaupt sortieren darfst.
+
+Der Preis eines solchen Verfahrens ist leicht zu übersehen. Du musst die Verteilung der betrachteten Fläche kennen. Für eine abgeschlossene Insel ist das einfach. Wenn jede neu geladene Region ihren eigenen Pegel aus ihren Höhen wählt, endet das Meer womöglich mit einer geraden Kante an der Regionsgrenze. Wir kommen darauf zurück.
+
+Weitere Formen der Absenkung und ihre Wirkung kannst du in Amit Patels [Vergleich von Inselformen](https://www.redblobgames.com/maps/terrain-from-noise/islands.html) nachvollziehen. Unsere Insel hat jetzt eine Höhe und eine klare Wassergrenze. Aber wenn du in der südlichen Senke stehst, weißt du immer noch nicht, ob du auf einen See oder eine Bucht blickst.
+
+# Die Seen, die das Meer verschluckt | Wie aus Messwerten Gelände wird
+
+Bei Ebbe zählen wir 2.312 Felder Meer und zehn Felder Süßwasser, wenn wir die beiden kleinen Seen im Süden der Einfachheit halber so nennen. Bei Flut sind 86 zusätzliche Felder nass. Wie viel Meer müsste danach auf der Karte stehen?
+
+Wenn du 2.398 ausgerechnet hast, fehlt dir genau die Fläche der beiden Seen.
+
+![Derselbe Ausschnitt südlich des Engpasses. Links liegen zwei Seen mit je fünf Feldern. Rechts erreicht das Meer beide Senken. An keiner Stelle musste dafür der Boden sinken.](figures/procedural-2d-terrain-water.png)
+
+Betrachte ein Feld mitten in einem dieser Seen. Es lag schon bei Ebbe unter der Wasserlinie. Es liegt bei Flut noch immer darunter. Seine Höhe ist gleich geblieben. Trotzdem würde ein Fischer, der dort bei Ebbe Süßwasserfische gefangen hat, laut unserer Spielregel bei Flut etwas anderes aus dem Wasser ziehen.
+
+Welche Information hätte das Feld gebraucht, um diesen Wechsel selbst zu bemerken?
+
+## Mit dem Farbeimer vom Rand aus
+
+Du kennst das Füllwerkzeug aus einem Zeichenprogramm. Du klickst ins Weiße und die Farbe breitet sich aus, bis sie auf eine geschlossene Linie trifft. Ist irgendwo in der Linie eine winzige Lücke, färbst du versehentlich den Hintergrund mit ein. Genau diesen vermeintlichen Fehler brauchen wir.
+
+Male zuerst alle nassen Felder weiß und alles Trockene schwarz. Setze den Farbeimer links oben an. Von dort aus erreicht die Farbe jeden Punkt des Kartenrands, weil wir den ganzen Rand unter Wasser gesetzt haben. Von jedem eingefärbten Feld läuft sie nach Norden, Osten, Süden und Westen weiter, solange sie dort auf Weiß trifft. Am Ende nennen wir alles Eingefärbte Meer. Was weiß bleibt, ist ein See.
+
+Dieses Verfahren heißt *Flood Fill*. Der Ausdruck passt zur Insel ungewöhnlich gut. Du könntest denselben Algorithmus auf den Grundriss eines Hauses loslassen, um alle Räume zu finden, in die durch die offene Haustür kalte Luft gelangt.
+
+Auf unserer Insel kommen bei Flut zu den 2.312 bisherigen Meeresfeldern die 86 neu überfluteten Felder und die zehn ehemaligen Seefelder hinzu. Das ergibt 2.408. Du kannst nun zwei verschiedene Fragen beantworten. Wie viel Fläche hat das Land verloren? Und wie viel größer ist das Meer geworden?
+
+Wenn sich zwei weiße Felder nur an einer Ecke berühren, bleibt die Farbe bei uns stehen. Auf einem Bildschirm, auf dem die blauen Flächen optisch zusammenlaufen, kann das befremdlich aussehen. Du entscheidest, ob Wasser durch eine solche Ecke passt. Ein Boot könnte dafür schon zu breit sein, auch wenn Wasser hindurchfließt. Eine einzige Festlegung für alle Spielsysteme wäre bequem. Sie ist nur dann sinnvoll, wenn alle dieselbe Frage stellen.
+
+## Eine Wiese mit Meerblick
+
+Wir haben jetzt genug Wissen, um Sand zu verteilen. Wir könnten jedes trockene Feld bis 0,02 über dem Meeresspiegel zum Strand erklären. Nimm eine flache Senke im Landesinneren, die knapp über der Wasserlinie liegt. Nach dieser Regel fändest du dort Sand, obwohl zwischen dir und der nächsten Welle ein halber Tagesmarsch liegt.
+
+Für unsere Illustration soll ein schmaler Saum die Küste lesbar machen. Deshalb schaut jedes trockene Feld in seine vier Nachbarfelder. Berührt eines davon das Meer, ist es ein Kandidat für Strand. Am Süßwassersee wächst das Gras bis ans Ufer. An einem Steilufer soll möglichst der Fels stehen bleiben.
+
+Hier steckt ein kleiner Trick. Nachdem wir einmal die ganze Karte untersucht haben, genügen für die Strandfrage wieder vier Blicke in die unmittelbare Umgebung. Die Information über den möglicherweise sehr langen Weg bis zum Meer steckt bereits im Nachbarfeld.
+
+## Warum der Wald eine eigene Karte bekommt
+
+Öffne im Labor die Ansicht „Höhe“. Wo würdest du Wald ansiedeln? Ein mittleres Höhenband klingt vernünftig. Probier das gedanklich an einem einzelnen runden Hügel. Unten ein Ring Strand. Dann ein Ring Wiese, darüber ein Ring Wald. Ganz oben ein Fels. Zeichnest du zehn Hügel, hast du zehn recht ähnliche Zielscheiben.
+
+Für eine Bergwelt mit ausgeprägten Vegetationsstufen kann genau das erwünscht sein. Auf der Postinsel hätte ich gern einen Weg, der bei annähernd gleicher Höhe aus dem Wald auf eine Lichtung führt. Das geht leichter, wenn zwei gleich hohe Orte sich in einer zweiten Eigenschaft unterscheiden können.
+
+![Links die Höhe, rechts die Feuchte. Helle Bereiche stehen jeweils für hohe Werte. Vergleiche die hellen Flecken rechts mit den Wäldern auf der ersten Karte des Buchs.](figures/procedural-2d-terrain-biome.png)
+
+Im Labor nennen wir die zweite Eigenschaft Feuchte. Sie entsteht mit demselben Werkzeug wie das Höhenfeld. Der erste Gitterabstand beträgt diesmal zwölf Felder. Wir verwenden drei Oktaven und beginnen die Nummerierung der Zufallskanäle bei elf.
+
+~~~
+const wet = Island.field(seed, x, y, 12, 3, 11);
+~~~
+
+Die Feuchte ist eine erfundene Größe. Der Generator kennt weder Windrichtung noch Niederschlag. Er liefert zusammenhängende Gebiete mit ähnlichen Werten, die wir für die Verteilung der Vegetation gebrauchen können. Wäre das Spiel eine Simulation über Landwirtschaft im Regenschatten eines Gebirges, müsste sich das Gebirge auf den Regen auswirken. Eine zweite, separat gewürfelte Karte würde diesen Zusammenhang gerade weglassen.
+
+Die Kombination solcher Eigenschaften führt zu einem *Biom*, einem Gebiet mit einer typischen Lebensgemeinschaft. In der einfachsten Spielversion unterscheiden wir bloß Wald und Wiese. Ab einer Feuchte von 0,55 wächst Wald. Unterhalb davon liegt eine Wiese. Später könnten dieselben Werte auch entscheiden, welche Pilze du findest und welche Geräusche du hörst.
+
+## Drei Bewerber um denselben Platz
+
+Das Feld (31, 25) ist mit rund 0,704 ziemlich feucht. Bei 0,46 wächst dort Wald. Bei 0,47 dürfte nach unserer Feuchteregel weiterhin ein Baum dort stehen. Wenn du das Feld jetzt im Labor auswählst, siehst du Meer. Die Reihenfolge der Entscheidungen hat eine sichtbare Wirkung.
+
+Im folgenden Ausschnitt stehen die Namen für bereits ausgerechnete Eigenschaften eines einzelnen Feldes. Jede Rückgabe beendet die Entscheidung.
+
+~~~
+function terrainAt(water, ocean, z, coast, wet) {
+  if (water) return ocean ? 0 : 1;
+  if (z >= 0.72) return 5;
+  if (coast) return 2;
+  return wet >= 0.55 ? 4 : 3;
+}
+~~~
+
+Die Zahlen folgen der Reihenfolge Meer, See, Strand, Wiese, Wald, Fels, beginnend bei null. Der Fels hat Vorrang vor dem Strand. Am Meer kann so eine Klippe entstehen. Vertauschst du die beiden mittleren Zeilen, bekommst du auch an hohen Küsten einen durchgängigen Sandweg. Weil der Bote über Sand laufen darf, kann aus einer vermeintlich kosmetischen Änderung eine neue Route werden.
+
+## Wie viele Bäume passen in einen Wald?
+
+Bislang bedeutet Wald, dass auf der Kachel ein kleines Baumsymbol erscheint. Jetzt soll jeder Baum ein eigenes Objekt werden. Wirf auf jedem Waldfeld eine Münze. Bei Kopf wächst ein Stamm. Du bekommst freie Flecken und gelegentlich zwei Stämme unmittelbar nebeneinander. Verschiebst du die Stämme zusätzlich um ein paar Pixel, können sich ihre Kronen schöner überlappen. Ihre Stämme können sich dabei ebenfalls überlappen.
+
+Wenn du einen Mindestabstand brauchst, gibt es eine einfache Regel. Gib jedem möglichen Standort mit einem eigenen Zufallskanal eine Priorität. Ein Baum darf nur wachsen, wenn im verbotenen Umkreis kein anderer geeigneter Kandidat mit höherer Priorität steht. Bei Gleichstand entscheidet etwa die kleinere Zeile, dann die kleinere Spalte. Zwei zu nahe Kandidaten können so niemals beide gewinnen.
+
+Der Preis zeigt sich an drei Standorten auf einer Linie. Der linke verliert gegen den mittleren, der mittlere gegen den rechten. Zwischen links und rechts wäre genug Platz gewesen. Trotzdem bleibt nur der rechte Baum stehen. Dafür kannst du jeden Standort aus seiner Umgebung beurteilen, selbst wenn du nur ein Stück Wald lädst. Für einen Obstgarten, in dem jeder freie Platz zählt, würde ich die Standorte anders vergeben.
+
+## Und wo fließt der Fluss?
+
+Zeichne auf der Höhenkarte vom Gipfel aus immer einen Pfeil zum tiefsten tiefer gelegenen Nachbarn. Solange du absteigst, kannst du nie im Kreis laufen. Kommst du am Meer an? Vielleicht. Ein einziges Feld, dessen Nachbarn alle höher liegen, reicht für ein vorzeitiges Ende.
+
+Jetzt bekommt die Senke vom Kapitelanfang eine neue Bedeutung. Du könntest sie mit Wasser füllen, bis es über den niedrigsten Rand abläuft. Oder du planst zuerst, welche Täler zum Meer führen sollen, und leitest daraus passende Höhen ab. Amit Patel zeigt in seinem [Experiment zur Geländehöhe](https://www.redblobgames.com/x/1725-procedural-elevation/), wie sich die Richtung der Konstruktion umkehren lässt. Das Labor belässt es bei stehendem Wasser. Ein blauer Streifen quer über die Insel würde uns sofort die nächste Frage einhandeln.
+
+Wie kommt der Bote auf die andere Seite?
+
+# Das andere Ufer | Erreichbarkeit, kürzeste Wege und Reparaturen
+
+Du hast einen Screenshot der Insel, auf dem der Bote seinen Weg in hellem Gelb hinterlassen hat. Ein Kollege legt den Finger auf das Feld (31, 25). „Wenn wir hier den Baum umwerfen und den Weg sperren, kommt keiner mehr durch.“
+
+An dieser Stelle lohnt es sich, kurz zu widersprechen. Das Bild belegt, dass *ein* Weg durch dieses Feld führt. Was bräuchtest du, um zu zeigen, dass *jeder* Weg dort entlangführt?
+
+Sperre versuchsweise nur dieses Feld auf der Karte bei 0,46. Der Bote kommt noch durch. Er braucht jetzt 41 Schritte. Das Bild hat dir den bequemsten Weg gezeigt und dabei einen etwas längeren verschwiegen.
+
+## Mit einem Stück Kreide über die Insel
+
+Stell dich auf den Anleger und schreibe eine Null auf den Boden. Auf jedes begehbare Nachbarfeld schreibst du eine Eins. Wenn du damit fertig bist, gehst du reihum zu allen Einsen und schreibst auf ihre noch freien Nachbarfelder eine Zwei. Auf beschriftete Felder schreibst du nie wieder. Führe das für die Zweien fort, dann für die Dreien.
+
+Irgendwann kommst du an eine Stelle, an der zwei deiner Helfer gleichzeitig dieselbe Zahl auf den Boden schreiben wollen. Der eine kommt aus dem Norden, der andere aus dem Westen. Wen lässt du gewähren?
+
+Für die Entfernung ist es egal. Beide haben dieselbe Anzahl Schritte gebraucht. Für das Aussehen des eingezeichneten Wegs kann es einen Unterschied machen. Wenn du überall den ersten Helfer zusätzlich einen Pfeil zum eigenen Ausgangsfeld zeichnen lässt, kannst du am Ende vom Empfänger aus den Pfeilen bis zum Anleger folgen. Welcher Helfer zuerst da war, entscheidet, wo dein Weg abbiegt.
+
+Warum darfst du bei der ersten Zahl aufhören? Stell dir vor, am Ziel steht 39, obwohl es einen Weg mit 38 Schritten gibt. Dann hätte dessen vorletztes Feld spätestens in Runde 37 eine Zahl bekommen. In der nächsten Runde wäre der Helfer von dort längst am Ziel gewesen. Eine 39 hätte er dort gar nicht erst zugelassen.
+
+## Aus der Kreide wird eine Warteschlange
+
+Der englische Name für diese Suche ist *Breadth-First Search*, kurz BFS, auf Deutsch Breitensuche. Eine Warteschlange genügt, damit zuerst alle Einsen und danach alle Zweien an die Reihe kommen. Jeder neu entdeckte Ort wird hinten angehängt. Vorn wird jeweils der nächste bearbeitet. Die Zahl bekommt ein Ort schon beim Einreihen. Sonst könnten mehrere Helfer denselben Ort zur Bearbeitung anmelden.
+
+Das Labor verwendet hier genau die Funktion, die eben das Meer eingefärbt hat. Beim Meer war ein Feld zugelassen, wenn es unter Wasser lag. Jetzt ist ein Feld zugelassen, wenn es Strand, Wiese oder Wald ist. Die Suche startet beim Anleger. Eine Entfernung von minus eins heißt, dass die Kreide dort nie angekommen ist.
+
+![Helle Flächen erreicht der Bote von A aus. Braun markiert begehbare Felder außerhalb seiner Reichweite. Dunkel sind Wasser und Fels. Suche rechts zuerst B und dann das letzte helle Feld in seiner Richtung.](figures/procedural-2d-terrain-reach.png)
+
+Auf der linken Karte sind 1.109 Felder begehbar. Von A erreichst du 1.090 davon. Selbst der erfolgreiche Ausgangszustand hat also 19 begehbare Felder, auf denen du besser keine unentbehrliche Briefmarke versteckst. Ob alle Felder miteinander verbunden sein müssen, ist eine viel strengere Forderung, als ob du die Post zustellen kannst.
+
+Rechts sind 1.023 Felder begehbar. Vom Anleger aus erreichst du 423. Starte die Suche gedanklich noch einmal am anderen Ufer. Von B sind es 585. Die beiden Gebiete sind disjunkt. Hätten sie auch nur ein Feld gemeinsam, könntest du bis dorthin gehen und die zweite Route rückwärts laufen. Übrig bleiben 15 weitere begehbare Felder außerhalb beider Gebiete.
+
+## Der Augenblick, in dem der Weg abreißt
+
+Jetzt lässt sich ein sauberer Versuch aufbauen. Nimm die Insel bei 0,46980. Der Bote kommt noch in 39 Schritten ans Ziel. Erhöhe auf 0,46981. Genau ein weiteres Feld steht unter Wasser, das Feld (31, 25). Der Weg ist weg. Beide Endpunkte sind weiterhin frei.
+
+Die kleine Änderung kannst du im beigefügten JavaScript direkt prüfen. Der Schieberegler springt in Tausendsteln und wäre dafür zu grob. Die Taste „0,4698“ bringt dich bis unmittelbar vor die Grenze.
+
+~~~
+const before = Island.build(526, 0.46980);
+const after  = Island.build(526, 0.46981);
+
+console.log(before.route.steps, after.route.steps);
+console.log(before.route.count, after.route.count);
+~~~
+
+Die erste Zeile liefert 39 und −1, die zweite 1.010 und 424. Es ist genau ein begehbarer Ort verschwunden. Von den 586 Orten, die du dadurch verlierst, liegen 585 auf der anderen Seite. Jetzt stimmt die Aussage deines Kollegen. In der Karte unmittelbar vor diesem Schritt muss jeder Weg zwischen A und B durch dieses Feld führen.
+
+Ein solcher Ort heißt in der Graphentheorie *Artikulationspunkt*. Denk dir jedes begehbare Feld als Punkt und jede erlaubte Bewegung als Verbindungslinie. Das Entfernen dieses einen Punktes zerlegt ein zusammenhängendes Gebiet in mehrere Teile. Ob ein Ort diese Rolle hat, hängt von den übrigen Linien ab. Deswegen war dieselbe Behauptung bei 0,46 falsch.
+
+## Ein Brett reicht
+
+Zurück zur Flut bei 0,47. Seit dem letzten Versuch ist noch ein Feld verloren gegangen. Wir könnten die Landschaft erneut auswürfeln. Wir könnten den Pegel so weit senken, bis der Bote wieder durchkommt. Beides verändert Orte, mit denen wir ansonsten zufrieden waren.
+
+Lege stattdessen ein Brett genau dort hin, wo vorhin der Wald stand. Das Meer soll darunter durchströmen können. Ein Fischer soll weiter Meer sehen. Nur der Bote bekommt ein zusätzliches Feld.
+
+~~~
+const a = Island.build(526, 0.47);
+const open = a.open.map(row => row.slice());
+open[25][31] = true;
+const walk = Island.route(open);
+console.log(walk.steps, walk.count);
+~~~
+
+Die Kopie jeder Zeile ist wichtig. Du willst später den Zustand ohne Steg noch vorfinden. Das Ergebnis sind 39 Schritte und 1.009 erreichbare Felder. Du kannst diese zweite Zahl im Kopf prüfen. 423 auf der einen Seite, 585 auf der anderen, dazu ein Brett.
+
+Im Labor siehst du die Wirkung, wenn du bei Flut in der Ansicht „Erreichbar“ den Steg einblendest. Das Wasser bleibt bei 2.408 Feldern. Das Brett ist für diese Karte eine minimale Reparatur, gemessen an der Zahl geänderter Zugänge. Ohne Änderung geht es nicht. Eine genügt. Über die Baukosten, die schönste Stelle oder die Sicherheit bei noch höherem Wasser sagt das nichts aus.
+
+## Wie breit ist ein Punkt?
+
+Ein Feld ist im Labor 16 Pixel breit. Stell dir vor, der Bote schiebt einen 20 Pixel breiten Karren. Links und rechts des Bretts steht je eine Mauer. Darf die Suche den Karren durchschicken?
+
+Du kannst dir die Rechnung erleichtern, indem du den Karren auf seinen Mittelpunkt reduzierst und die Mauern gedanklich auf jeder Seite um die halbe Karrenbreite ausdehnst. In einer 16 Pixel breiten Gasse nehmen die beiden Erweiterungen zusammen 20 Pixel ein. Es bleibt kein erlaubter Mittelpunkt. Für einen achsenparallelen Kasten mit fester Orientierung funktioniert diese Umrechnung auch mit unterschiedlicher Breite und Höhe. Bei Kurven musst du zusätzlich prüfen, ob der Karren während der Bewegung frei bleibt.
+
+Ähnlich tückisch ist der Schritt über eine Ecke. Erlaubst du diagonale Schritte, könnte der Mittelpunkt zwischen zwei sich berührenden Mauern hindurchrutschen. Eine häufige Spielregel erlaubt den diagonalen Schritt nur, wenn beide seitlich angrenzenden Felder frei sind. Überlege vor dem Zeichnen der Wege, welche dieser Bewegungen deine Spielfigur wirklich ausführen kann.
+
+## Der schnellste Weg durch den Wald
+
+Eine letzte Änderung am Auftrag. Der Bote geht über die Wiese in einer Sekunde pro Schritt. Im Wald braucht er drei. Ein kurzer Weg mit vier Waldschritten kostet zwölf Sekunden. Sechs Schritte über eine Wiese kosten sechs. Die Kreidezahlen würden den Boten in den Wald schicken.
+
+Jetzt bekommt jeder Ort zunächst eine vorläufige Ankunftszeit. Ein später entdeckter Weg darf sie verbessern. Als Nächstes bearbeitest du immer den Ort mit der kleinsten noch offenen Zeit. Solange es keine negativen Wegkosten gibt, kann ein Umweg über einen späteren Ort diese Zeit nicht mehr unterbieten. Das ist die Grundidee von Dijkstras Algorithmus. Der [Vergleich der Suchverfahren](https://www.redblobgames.com/pathfinding/a-star/implementation.html) zeigt, wie wenig Code man an der Warteschlange ändern muss und wie viel sich dadurch an der Bedeutung des Ergebnisses ändert.
+
+Wir bleiben bei gleich teuren Schritten. Damit ist der erste Fehler aufgeklärt, ohne dass wir eine einzige Textur gebraucht hätten. Jetzt darf Phaser die Insel zeichnen. Dabei wird sich ausgerechnet das Feld verändern, das während der ganzen Flut trocken geblieben ist.
+
+# Die richtige Kachel | Vom Zahlenraster zur Tilemap in Phaser 3
+
+Wähle im Kartenlabor „Zurück zu Insel 526“, dann „32 / 25“. Schalte den eingezeichneten Weg aus. Das ausgewählte Feld ist Strand. Die Anzeige nennt Tile 33. Lass das Wasser auf 0,47 steigen. Du stehst immer noch auf Sand, auf derselben Höhe und bei derselben Feuchte. Die Anzeige nennt jetzt Tile 41.
+
+Wenn du nur diejenigen Kacheln neu gezeichnet hast, die das Wasser gerade überspült hat, hast du soeben einen Grafikfehler eingebaut. Die neue Westküste liegt auf dem Feld, das trocken geblieben ist.
+
+## Ein Bild aus sechs Zeilen
+
+Stell dir ein Blatt mit kleinen quadratischen Bildern vor. Jedes Bild misst 16 mal 16 Pixel. In der ersten Zeile siehst du Meer, in der zweiten See, in der dritten Strand. Darunter folgen Wiese, Wald und Fels. Von jeder Sorte gibt es auf dem Blatt 16 Plätze. Das ergibt eine Textur von 256 mal 96 Pixeln.
+
+Dieses Blatt ist unser *Tileset*. Auf der Karte vermerken wir für jedes Feld, welches kleine Bild dort zu sehen sein soll. Die Liste dieser Verweise, räumlich in Zeilen und Spalten angeordnet, ist die *Tilemap*. Eine Karte mit 3.456 Feldern kommt so mit einem Bildervorrat von 96 Plätzen aus.
+
+Warum ausgerechnet 16 Spalten? Nimm ein Stück Papier und zeichne ein Quadrat. An jede seiner vier Kanten darfst du einen hellen Streifen malen, wenn auf der anderen Seite Wasser liegt. Oben gibt es zwei Möglichkeiten. Für jede davon gibt es rechts wieder zwei, unten noch einmal zwei und links noch einmal zwei. Zusammen ergeben sie 16 verschiedene Randbilder, einschließlich des Quadrats ganz ohne Streifen.
+
+## Eine Adresse aus vier Antworten
+
+Du könntest die Bilder in beliebiger Reihenfolge auf das Blatt kleben und jede Variante mit einem Namen versehen. Leichter wird die Auswahl, wenn die Reihenfolge selbst verrät, was auf dem Bild zu sehen ist.
+
+Gib der oberen Kante den Wert 1, der rechten 2, der unteren 4 und der linken 8. Addiere die Werte der Kanten am Wasser. Jede Summe kommt nur auf eine Weise zustande. Für die 9 brauchst du links und oben. Ohne die 8 könntest du höchstens 7 erreichen. Mit der 8 bleibt genau 1 übrig.
+
+![Das S steht für das ausgewählte Strandfeld. Dunkel markiert sind die angrenzenden Wasserfelder, die für die Maske zählen. Die vier diagonalen Nachbarn bleiben unberücksichtigt.](figures/procedural-2d-terrain-mask.png)
+
+Im Programm lässt sich die Summe als *Bitmaske* lesen. Jede der vier Fragen belegt genau eine Stelle einer Binärzahl. In der Reihenfolge West, Süd, Ost, Nord wird aus 0001 bei Flut 1001. Du kannst im Code mit einem bitweisen Und eine einzelne Stelle prüfen. Der Ausdruck „mask & 8“ ergibt 8, falls links Wasser liegt, sonst 0.
+
+~~~
+function shore(north, east, south, west) {
+  return (north ? 1 : 0) | (east ? 2 : 0)
+       | (south ? 4 : 0) | (west ? 8 : 0);
+}
+~~~
+
+Der senkrechte Strich verknüpft die gesetzten Bits. Da jedes Bit nur einmal vorkommt, liefert die Addition hier dasselbe Ergebnis. Die Zahl ist zugleich die Spalte auf dem Blatt, von null an gezählt. Unser Strand mit der Geländenummer 2 beginnt nach zwei vollständigen Zeilen bei 32. Bei Ebbe ergibt sich 32 + 1, bei Flut 32 + 9. Damit weißt du, woher die beiden Tile-Nummern stammen.
+
+Die automatische Auswahl solcher Übergänge heißt *Autotiling*. Im Labor zählt an einer Landkante jedes Wasser, auch ein See. Für die Frage, ob dort Sand liegt, zählt weiterhin nur das Meer. Eine Wiese mit heller Wasserkante ist also ein durchaus beabsichtigtes Bild. Für Wasser selbst verwenden wir immer Spalte null. Das Labor zeigt die Nachbarschaftsmaske trotzdem an. Sie beschreibt die Nachbarn, auch wenn der Zeichner sie ignoriert.
+
+## Wo die vier Antworten nicht reichen
+
+Zeichne um dein Landfeld vier trockene Nachbarn. Lege jetzt genau ein Wasserfeld schräg nach rechts oben. Was sollte an der oberen rechten Ecke des Landfelds zu sehen sein? Für eine kantige Karte darf das Quadrat unverändert bleiben. Für eine weich gerundete Bucht möchtest du vielleicht eine kleine Kerbe in die Ecke zeichnen.
+
+Beide Bilder hätten bei uns Maske null. Du kannst den Unterschied mit dieser Maske unmöglich ausdrücken. Jetzt erst lohnt es sich, zusätzliche Nachbarn aufzunehmen. In vielen Zeichensätzen braucht man den diagonalen Nachbarn nur dann zu fragen, wenn die beiden angrenzenden Seiten eine entsprechende Ecke zulassen. Der [Überblick über Tilesets](https://www.boristhebrave.com/2021/11/14/classification-of-tilesets/) zeigt, welche Formen beim Entwurf eines solchen Bildervorrats entstehen.
+
+Es gibt noch eine andere Grenze. Eine Animation des Wassers würdest du ungern in jedes Bild von Gras, Sand und Fels hineinzeichnen. Dafür kannst du Grund und Uferschaum auf getrennte Ebenen legen. So teilt sich der Schaum seine Animation über alle Böden hinweg.
+
+## Was Phaser tatsächlich bekommt
+
+Das Labor verwendet Phaser 3.90.0. Die folgenden Ausschnitte gehören in eine Szene, nachdem der Generator geladen wurde. Die Hilfsfunktion *atlas* aus dem Labor zeichnet das beschriebene Blatt auf ein HTML-Canvas. Phaser nimmt es unter dem Schlüssel „terrain“ in die Texturverwaltung auf. Das geschieht einmal beim Erstellen der Szene.
+
+~~~
+this.textures.addCanvas("terrain", atlas());
+~~~
+
+Beim Aufbau der Karte kennt die Szene die fertigen Bildnummern. Sie könnte dieselben Nummern aus einer handgeschriebenen Datei bekommen. Für den ersten Aufbau mit Seed 526 lassen sich die entscheidenden Zeilen so zusammenschreiben.
+
+~~~
+const world = Island.build(526, 0.46);
+const map = this.make.tilemap({
+  data: world.tiles, tileWidth: 16, tileHeight: 16
+});
+const set = map.addTilesetImage(
+  "terrain", "terrain", 16, 16, 0, 0, 0
+);
+const layer = map.createLayer(0, set, 0, 0);
+~~~
+
+Die beiden ersten Argumente von *addTilesetImage* sehen zufällig gleich aus. Das erste benennt das Tileset in der Karte, das zweite die bereits registrierte Textur. Nach Breite und Höhe folgen der äußere Rand des Blatts, der Abstand zwischen den Bildern und der erste Bildindex. Alle drei sind hier null. Wenn deine Küsten systematisch um eine Variante verschoben sind, vergleiche zuerst den ersten Index mit deiner Nummerierung.
+
+*createLayer* legt die erste Kartenebene an der Weltposition (0, 0) an. Bei 72 mal 48 Feldern ist sie 1.152 mal 768 Pixel groß. Darüber zeichnet das Labor mit einem Grafikobjekt das Brett, die Route und die beiden Orte. Für die Messansichten wird die Geländeebene ausgeblendet. In der [Dokumentation zur Tilemap](https://phaser.io/oss/docs/api-documentation/3.90.0/class/tilemaps-tilemap) kannst du die Argumente der beiden Aufrufe nachschlagen.
+
+## Ein Klick landet im falschen Feld
+
+Der Mittelpunkt von (32, 25) liegt bei x = 520 und y = 408 Pixeln. Du gehst 32 volle Kachelbreiten nach rechts und noch acht Pixel zur Mitte, dann 25 Kachelhöhen nach unten und wieder acht Pixel weiter. Das Labor teilt die Zeigerposition durch 16 und rundet ab. Bei einer unbewegten Kamera im Maßstab eins und einer Karte am Ursprung passen diese Rechnungen zusammen.
+
+Jetzt scrollst du die Kamera 160 Pixel nach rechts. Das gleiche Feld siehst du auf dem Bildschirm bei x = 360. Wer wieder durch 16 teilt und abrundet, landet in Spalte 22. Ein wunderbar reproduzierbarer Fehler, der erst dann auftritt, wenn jemand deine erste Bildschirmseite verlässt.
+
+Für eine bewegte Kamera lässt du Phaser den Klick in Weltkoordinaten übersetzen und fragst die Ebene nach dem passenden Tile. Dieser Ausschnitt ist eine Erweiterung für eine Szene mit einer Hauptkamera. Er kommt im feststehenden Labor nicht zum Einsatz.
+
+~~~
+const cam = this.cameras.main;
+const p = cam.getWorldPoint(pointer.x, pointer.y);
+const tile = layer.getTileAtWorldXY(p.x, p.y, false, cam);
+if (tile) console.log(tile.x, tile.y);
+~~~
+
+Im beschriebenen Fall erwartest du wieder 32 und 25. Außerhalb der Karte kann das Ergebnis leer sein. Die [API der Kartenebene](https://phaser.io/oss/docs/api-documentation/3.90.0/class/tilemaps-tilemaplayer) beschreibt auch, wie die Ebene Kollisionen für bestimmte Bildnummern aktiviert.
+
+## Der Steg, durch den du fällst
+
+Ein aufgemaltes Brett trägt in einer Physiksimulation noch keinen Spieler. Das Labor berechnet eine Route auf dem Raster. Es bewegt keinen Körper mit Arcade Physics. Wenn du daraus ein Spiel baust, musst du deiner Spielfigur und der Kartenebene einen passenden Collider geben und festlegen, welche Kacheln sperren.
+
+In unserer Nummerierung verwenden Meer und See die Indizes 0 und 16. Fels belegt 80 bis 95. Würdest du nur 80 sperren, könntest du plötzlich durch einen Fels mit heller Uferkante laufen. Sperrst du alle Wasserbilder pauschal, bleibt ausgerechnet der Steg unpassierbar. Der sauberste Test ist ein Vergleich pro Ort. Kann die Figur tatsächlich überall dorthin gehen, wo die Wegsuche es ihr verspricht?
+
+Das Labor baut die kleine Karte bei einer Änderung komplett neu auf. Bei einer größeren Welt würdest du gern nur die tatsächlich betroffenen Felder ersetzen. Beim Strandfeld haben wir eben gesehen, warum du mindestens über die Grenze eines geänderten Felds hinaussehen musst. Wie weit reicht dieser Blick, wenn rechts schon das nächste Stück Welt beginnt?
+
+# Jenseits des Kartenrands | Große Welten und ein Versuch mit 200 Seeds
+
+Dreimal hintereinander dieselbe Bucht. Beim ersten Mal freust du dich über die geschützte Anlegestelle. Beim zweiten Mal denkst du an einen Zufall. Beim dritten Mal fällt dir auf, dass auch der Wald oberhalb der Bucht jedes Mal an derselben Stelle eine kleine Delle hat.
+
+Der Entwickler hat die Welt in Abschnitte von 24 Feldern Breite geteilt. Sobald du dich der rechten Kante näherst, lädt er den nächsten Abschnitt. Für jeden verwendet er denselben Seed und zählt die Spalten brav von null bis 23.
+
+![Links beginnt die Abfrage nach jeweils 24 Spalten von vorn. Rechts läuft die Weltkoordinate durch. Die Bilder zeigen das Rauschfeld vor der Absenkung zum Inselrand.](figures/procedural-2d-terrain-chunk.png)
+
+Der Generator tut exakt, worum wir ihn in Kapitel zwei gebeten haben. Gleiche Adresse, gleicher Wert. Wir haben ihm nur dreimal dieselben Adressen gegeben.
+
+## Zwei Adressen für dasselbe Feld
+
+Ein Abschnitt, den du als Einheit erzeugst, lädst und wieder aus dem Speicher entfernst, heißt oft *Chunk*. Eine Zelle darin hat eine lokale Adresse für die Speicherung und eine Weltadresse für ihre Bedeutung. Spalte sieben im zweiten Abschnitt liegt in Weltspalte 31. Das ist der alte Bekannte aus unserem Engpass.
+
+~~~
+const width = 24;
+const chunkX = 1;
+const localX = 7;
+const worldX = chunkX * width + localX;
+~~~
+
+Überall, wo es um Höhe, Feuchte oder die Priorität eines Baums geht, verwendest du die Weltadresse. Erst wenn du das Ergebnis in die kleine Tabelle dieses Chunks schreibst, greifst du auf die lokale Spalte sieben zu. So kann der benachbarte Chunk dieselbe Stelle nachrechnen, ohne zu wissen, ob sie gerade geladen ist.
+
+Eine tückische Probe wartet einen Schritt links vom Ursprung. Weltspalte −1 muss zur letzten Spalte des linken Chunks gehören. Wenn du bei der Division einfach die Nachkommastellen abschneidest, landest du in Chunk null. In JavaScript liefert auch der Rest von −1 bei Division durch 24 den Wert −1. Für ein normales Array ist das keine brauchbare Spalte.
+
+~~~
+const x = -1;
+const width = 24;
+const chunkX = Math.floor(x / width);
+const localX = x - chunkX * width;
+~~~
+
+Du erhältst Chunk −1 und Spalte 23. Dieser eine Test findet Fehler, die du selbst nach einer langen Reise nach Osten niemals sehen würdest.
+
+## Wer zeichnet den letzten Sandstreifen?
+
+Nimm das Feld in Weltspalte 23. Um zu entscheiden, ob es rechts einen hellen Streifen braucht, musst du Spalte 24 kennen. Ausgerechnet dort endet dein Array. Wenn du unbekannte Felder vorläufig als Meer behandelst, wird ein weißer Strich durch eine Wiese laufen. Je nach Laderichtung kommt und geht er mit der Kamera.
+
+Berechne für einen Kern von 24 mal 24 Feldern einen Rand von einer Zelle mit. Du erhältst 26 mal 26 Werte. Nur die inneren 576 Felder werden gezeichnet. Die 100 zusätzlichen Werte liefern Informationen über die Nachbarschaft. Ein solcher Hilfsrand heißt auch *Halo*. Für die vier Kanten unserer Grafik könntest du die vier äußersten Eckwerte sogar weglassen.
+
+Wie groß muss der Rand sein, wenn du das Gelände vor dem Zeichnen glättest? Angenommen, jedes Feld bekommt den Mittelwert seiner unmittelbaren Umgebung mit Radius eins. Danach fragt die Kachelauswahl beim Nachbarn nach dem geglätteten Ergebnis. Dessen Mittelwert braucht bereits Werte jenseits der ersten Zusatzreihe. Du musst im Rohmaterial bis zu zwei Felder über den Rand hinausschauen. Jede weitere solche Runde kann die Abhängigkeit um ein Feld vergrößern.
+
+## Am Horizont könnte ein Kanal liegen
+
+Versuche denselben Trick bei der Unterscheidung zwischen See und Meer. Dein Chunk enthält ein langes, schmales Gewässer, das aus dem Bild hinausläuft. Du lädst zwei weitere Reihen. Immer noch Wasser. Du lädst zwanzig. Immer noch Wasser.
+
+Jetzt zeichne auf Papier zwei mögliche Fortsetzungen. In der einen endet das Gewässer hinter dem sichtbaren Rand an einem Strand. In der anderen führt es bis zum Meer. Die geladenen Felder stimmen exakt überein. Kein Verfahren, das nur diese Felder kennt, kann in beiden Welten richtig entscheiden.
+
+Für die endliche Postinsel würde ich das Problem gar nicht an die einzelnen Chunks delegieren. Die komplette Klassifikation passt bequem in den Speicher. Du kannst die Spielkarte vollständig berechnen und nur ihre Darstellung stückweise laden. Auch bei einer erheblich größeren Welt ist es eine Überlegung wert, eine grobe Karte aller Küsten und Verbindungen zu behalten und lokale Details erst bei der Ankunft zu ergänzen.
+
+Dazu braucht es eine klare Vereinbarung zwischen den Maßstäben. Wenn die grobe Karte einen befahrbaren Kanal verspricht, dürfen die feinen Details ihn nicht unbemerkt schließen. Reserviere zum Beispiel einen Streifen für die Fahrrinne, verforme nur seine Ufer und prüfe zum Schluss, dass ein Boot hindurchpasst.
+
+Für eine offene Welt müssten wir auch die Formel aus Kapitel vier überdenken. Die Absenkung bezieht sich auf die Mitte einer einzigen Insel mit festgelegter Breite und Höhe. Setzt du dort jeweils die Chunkgröße ein, bekommst du überall kleine Inseln mit Wasserstraßen im Schachbrettmuster. Lässt du die ursprüngliche Absenkung mit immer größeren Weltkoordinaten weiterlaufen, bist du irgendwann für immer auf See.
+
+## Die Kosten einer neuen Ansicht
+
+Im Labor kannst du von „Höhe“ auf „Feuchte“ schalten. Der Einfachheit halber rechnet das kleine Programm dabei die Karte neu. Für eine große Welt würde ich damit anfangen, genau diese unnötige Arbeit zu streichen. Ein Wechsel der Ansicht ändert keine einzige Höhe. Ein neuer Meeresspiegel lässt auch die Feuchte unangetastet. Selbst ein frisch gebautes Brett betrifft nur Zugang, Route und Darstellung.
+
+Daran kannst du eine sinnvolle Reihenfolge für die Optimierung ablesen. Miss erst die Zeit für die Erzeugung der Felder, für die Klassifikation, für die Suche und für den Aufbau der sichtbaren Ebene getrennt. Wenn der Bildaufbau stockt, hilft ein schnellerer Zufallsgenerator wenig. Wenn ein alter Auftrag aus einem Hintergrundthread erst nach einem Seedwechsel fertig wird, darf sein Ergebnis die neue Insel nicht übermalen. Schicke die Versionsnummer des Auftrags mit und vergleiche sie vor der Übernahme.
+
+Bisher haben wir viel Mühe darauf verwendet, dieselbe Insel zuverlässig wiederzubekommen. Wie viele andere Inseln würden wir dem Boten überhaupt zumuten?
+
+## Ein ehrlicherer Blick auf den Generator
+
+Seed 526 ist handverlesen. Die Insel eignet sich für dieses Buch, weil du an ihr eine ungewöhnlich kleine Ursache mit einer großen Wirkung untersuchen kannst. Um etwas über den Alltag des Generators zu erfahren, lassen wir sie jetzt ganz aus dem Versuch heraus.
+
+Wir nehmen die Seeds 1 bis 200 in aufsteigender Reihenfolge. Die Positionen von Anleger und Ziel bleiben fest, ebenso die vier Oktaven und der erste Abstand von 16. Jede Insel wird zweimal berechnet, einmal bei 0,46 und einmal bei 0,47. Wir prüfen zuerst, ob beide Orte überhaupt begehbar sind. Nur dann fragen wir, ob es einen Weg zwischen ihnen gibt.
+
+![Jeder kleine Block steht für eine Karte. Die Blöcke sind innerhalb jedes Bildes nach Ergebnis sortiert. Ein Block an derselben Position links und rechts muss daher nicht zum selben Seed gehören.](figures/procedural-2d-terrain-batch.png)
+
+Bei Ebbe scheitern 89 Zustellungen. In 85 dieser Fälle könntest du den besten Wegfinder der Welt einstellen und würdest immer noch keine Post ausliefern. Mindestens einer der beiden Orte liegt auf Wasser oder Fels. Nur vier Karten haben zwei freie Endpunkte ohne Verbindung. Der größte Hebel wäre, die Positionen anders zu wählen oder beim Bau der Insel zu schützen.
+
+Bei Flut bleiben ebenfalls vier Karten mit freien, getrennten Endpunkten. Heißt das, wir hätten genau dieselben vier Problemfälle wie vorher? Im Bild sind sie gleich groß und gleich gefärbt. Um das herauszufinden, musst du die beiden Ergebnisse über den Seed zusammenführen.
+
+Von den vier getrennten Inseln bei Ebbe bleibt genau eine in dieser Gruppe. Bei dreien versinkt mindestens ein Endpunkt. Dafür kommen drei vorher erfolgreiche Inseln neu in die Gruppe. Weitere zehn zuvor erfolgreiche verlieren direkt einen Endpunkt. Damit erklärt sich der Rückgang von 111 auf 98 erfolgreiche Zustellungen.
+
+Eine gute Gegenprobe ergibt sich aus den Spielregeln. Mehr Wasser kann hier keinen neuen Weg eröffnen. Die Felsgrenze bleibt fest und jede trockene Fläche unter ihr ist begehbar. Wenn du beim nächsten Umbau auf einer zuvor getrennten Insel durch steigendes Wasser einen Weg findest, hat sich eine Regel geändert oder du hast einen Fehler entdeckt. Würde der Bote ein Boot bekommen, wäre diese Gegenprobe hinfällig.
+
+## Wann Aussortieren dein Spiel verändert
+
+Du könntest einfach so lange würfeln, bis ein Weg existiert. Für die getesteten 200 Seeds bei Ebbe blieben 111 Karten zur Auswahl. Wie oft würde der Bote auf diesen Karten mindestens 45 Schritte brauchen, also acht mehr als auf direktem Weg? Ganze fünfmal. Bei Flut schaffen sechs der 98 verbundenen Karten diese Marke.
+
+Wenn der Reiz deines Spiels darin besteht, Hindernisse zu umgehen, belohnst du mit dem Kriterium „irgendein Weg“ auch jede schnurgerade Strecke. Verlangst du mindestens 45 Schritte, wird dein Vorrat an Karten in diesem Versuch sehr klein. Diese Zahlen beschreiben genau den untersuchten Satz und die gewählten Orte. Sie sind keine zugesicherten Wahrscheinlichkeiten für beliebige Seeds.
+
+Ich würde für die erste Fassung des Spiels erfolgreiche Karten vorab sammeln, einige kurze und einige lange Wege selbst ablaufen und dann entscheiden, welchen Unterschied man beim Spielen überhaupt spürt. Wenn du erst beim Spielstart würfelst, begrenze die Zahl der Versuche und halte eine geprüfte Ersatzkarte bereit. Sonst bleibt der Spieler im Ladebildschirm hängen, sobald du einmal widersprüchliche Bedingungen vorgibst.
+
+## Wenn der Anleger drei Felder wandern darf
+
+Probieren wir eine Änderung aus, bevor wir die erste Insel wegwerfen. Im Entwurf sitzen Anleger und Empfänger an festen Adressen. Vielleicht kommt es dir nur darauf an, dass einer im Westen und der andere im Osten wohnt. Würdest du dafür ein paar Schritte Abweichung zulassen?
+
+Bei jedem der beiden Orte prüfen wir zuerst das vorgesehene Feld. Ist es gesperrt, betrachten wir alle Felder in einem Schritt Abstand, dann alle in zwei und schließlich alle in drei Schritten Abstand. Hier zählen wir den Abstand auf dem leeren Karopapier. Noch laufen wir ja nirgendwohin. Das Feld zwei Spalten nach rechts und eine Zeile nach oben gehört dazu. Zwei Spalten nach rechts und zwei Zeilen nach oben liegen schon außerhalb.
+
+Bei gleichem Abstand gehen wir die Kandidaten von oben nach unten durch, innerhalb einer Zeile von links nach rechts. Wir nehmen das erste begehbare Feld. So kommt die Regel ohne einen zusätzlichen Zufallswurf aus. Sie kennt die Lage des jeweils anderen Ortes überhaupt nicht.
+
+Was würdest du erwarten? Die Zahl der gesperrten Orte dürfte fallen. Aber was passiert mit der Zahl der Inseln, auf denen der Bote sein Gegenüber sehen und trotzdem nicht erreichen kann?
+
+Die Prüfdatei rechnet dieselben 200 Inseln bei Ebbe mit dieser Regel noch einmal durch. Von den 85 zuvor blockierten Aufträgen bleiben 27 blockiert. In vier Fällen finden wir zwei freie Orte, aber dazwischen keinen Weg. Die übrigen 54 gelingen. Zusammen mit den bisherigen 111 kommen wir auf 165 erfolgreiche Zustellungen. Keine einzige Kachel hat dafür die Farbe gewechselt.
+
+Gleichzeitig hat sich die Zahl der Karten mit zwei freien, getrennten Orten von vier auf acht verdoppelt. Wer nur diese Fehlerklasse beobachtet, könnte die Verbesserung prompt wieder ausbauen. Du siehst hier einen Effekt, der beim Entwickeln von Generatoren häufig auftaucht. Eine frühe Prüfung scheidet weniger Kandidaten aus. Dadurch erreichen mehr Kandidaten die nächste Prüfung und können dort zum ersten Mal scheitern.
+
+Würdest du diese Variante übernehmen? Für zwei Briefkästen vielleicht. Für einen echten Anleger fehlt bislang eine ziemlich wesentliche Eigenschaft. Er sollte am Meer liegen. Jetzt weißt du, wie du die Wahl präzisieren kannst. Prüfe erst, welche Kandidaten begehbar sind und ans Meer grenzen. Starte von einem solchen Platz aus die Suche und wähle den Empfänger anschließend unter den erreichten Feldern im Osten. Erfüllst du die gewünschte Entfernung damit nicht, probiere den nächsten Anleger.
+
+Mit dieser kleinen Änderung hast du aus zwei fest eingetragenen Punkten einen weiteren prozedural erzeugten Teil der Welt gemacht.
+
+Bislang konnten wir uns darauf verlassen, dass ein Weg aus freien Nachbarfeldern besteht. Kipp die Kamera in die Seitenansicht. Jetzt ist die Luft vor dir frei, darunter geht es zehn Meter hinunter. Kannst du hinüber?
+
+# Der Sprung über die Schlucht | Was sich in der Seitenansicht ändert
+
+Der Brief liegt jetzt auf einem Felsvorsprung. Vier Felder weiter rechts wartet der Empfänger auf einem zweiten Vorsprung in genau derselben Höhe. Dazwischen klafft eine Lücke. Ein Blick auf unsere Karte der begehbaren Felder liefert die schlechteste aller denkbaren Antworten. Entweder gilt die Luft als frei und der Bote kann fliegen. Oder sie ist gesperrt und er kann nicht springen.
+
+Bevor wir eine einzige neue Formel für Gelände suchen, müssen wir die Bedeutung einer Zeile auf der Karte ändern.
+
+## Ein Gebirge aus einer einzigen Zahlenreihe
+
+In der Draufsicht gab jede Adresse (x, y) einen Ort auf dem Boden an. Die Höhe war eine zusätzliche Eigenschaft dieses Ortes. In der Seitenansicht kannst du die Höhe direkt sehen. Du sagst etwa, in Spalte null beginne der Boden in Zeile sieben, in Spalte eins in Zeile acht und in Spalte zwei in Zeile neun. Unterhalb dieser Linie zeichnest du Erde. Oberhalb zeichnest du Luft.
+
+Für eine hügelige Landschaft genügt damit eine einzige Reihe von Werten. Du kannst dein Rauschfeld entlang einer horizontalen Linie abtasten. Je größer der Wert, desto weiter soll sich der Boden nach oben schieben. Weil die Zeilennummern auf dem Bildschirm nach unten wachsen, ziehen wir den Beitrag von einer Grundlinie ab.
+
+~~~
+function surface(x) {
+  const h = Island.field(526, x, 0, 16, 3);
+  return 18 - Math.round(8 * h);
+}
+~~~
+
+Das ist eine kleine Variante zum Weiterbauen, getrennt von der Postinsel im Labor. Die Oberfläche bleibt zwischen Zeile zehn und Zeile 18. An jedem x ist die erste feste Zeile eindeutig. Wenn du wissen willst, wo du eine Tanne pflanzen kannst, bekommst du sofort eine Antwort.
+
+Dafür ist eine Höhle unmöglich. Gehe mit dem Finger eine Spalte von oben nach unten entlang. Sobald du den ersten Stein erreichst, musst du bis zum unteren Bildrand im Stein bleiben. Kein zusätzlicher Rauschkanal und keine fünfte Oktave ändern etwas daran, solange du pro Spalte genau eine Grenze speicherst.
+
+## Eine zweite Frage an den Stein
+
+Lass die Oberfläche stehen. Frage zusätzlich für jedes Feld unter der Oberfläche, ob der Stein dort ausgehöhlt werden soll. Jetzt hilft wieder das zweidimensionale Rauschen. Nimm einen eigenen Kanal und entscheide zum Beispiel, dass hohe Werte einen Hohlraum bilden. Die ersten drei Schichten unter den Füßen bleiben unangetastet.
+
+~~~
+function solid(x, y) {
+  const depth = y - surface(x);
+  if (depth < 0) return false;
+  if (depth < 3) return true;
+  return Island.field(526, x, y, 9, 3, 21) < 0.62;
+}
+~~~
+
+Bei Tiefe zwei ist das Feld immer fest. Bei Tiefe drei kann es erstmals leer sein. Damit kannst du eine Decke stehen lassen, darunter einen Tunnel öffnen und weiter unten erneut Fels zeichnen. Wo wäre der Eingang?
+
+Die Frage ist durchaus wörtlich gemeint. Wir haben gerade eine durchgehende Schutzschicht programmiert. Wenn dein Spieler von oben kommt, weder graben noch durch seitliche Kartengrenzen eintreten darf und die Oberfläche geschlossen bleibt, hast du eine Höhle für niemanden gebaut. Ein Ausweg wäre, einen Eingang von Hand festzulegen, dort die Schutzschicht zu durchbrechen und vom Eingang aus die erreichbaren Hohlräume zu bestimmen.
+
+Du könntest auch mit dem Weg beginnen. Zeichne einen Tunnel von der Mine bis zur Schatzkammer. Reserviere entlang der Linie genügend Platz für Kopf und Füße. Dann lass das Rauschen Nischen und Seitenkammern aus dem übrigen Gestein schneiden. Die beiden Fassungen können auf einem Screenshot fast gleich aussehen. Nur bei der zweiten hast du schon vor dem ersten Zufallswert festgelegt, wohin der Tunnel führen wird. Ob der Spieler seine Steigungen schafft, bleibt gesondert zu prüfen.
+
+## Ein Sprung in vier Takten
+
+Zurück zu den beiden Vorsprüngen. Für ein absichtlich kleines Modell ist der Bote genau eine Kachel hoch und steht waagerecht jeweils in der Mitte einer Spalte. Die Füße beginnen auf der Oberkante von Zeile sieben. In jedem Takt bewegt er sich eine Spalte nach rechts. Die Höhenänderungen der Füße betragen nacheinander minus drei, minus eins, plus eins und plus drei. Du kannst dir vorstellen, dass die Schwerkraft die Bewegung nach jedem Takt um zwei Einheiten nach unten verändert.
+
+Rechne die Zwischenstände aus. Die Füße liegen auf 7, 4, 3, 4 und schließlich wieder 7. Der Bote kann auf der anderen Seite landen. Jetzt setze genau eine Felskachel in Spalte zwei, Zeile zwei. Alle Fußpositionen sind noch frei.
+
+![Die Punkte markieren die Füße zu fünf Zeitpunkten. Am Scheitelpunkt reichen die Füße bis zur Linie 3 und der Körper bis zur Linie 2. Der zusätzliche Stein rechts versperrt den Sprung.](figures/procedural-2d-terrain-jump.png)
+
+Schau auf die Fläche zwischen Kopf und Füßen. Ausgerechnet im höchsten Moment füllt der Körper die Zeile zwei aus. Die Entfernung zwischen den Vorsprüngen passt. Die Landung passt. Trotzdem darf die Wegsuche diese Bewegung nicht anbieten.
+
+Das Rechenbeispiel kennt nur fünf Zeitpunkte. In einem Spiel mit kontinuierlicher Bewegung kann eine Figur auch *zwischen* zwei geprüften Positionen eine Kante streifen. Wenn dein Test im Generator andere Zeitschritte, Kollisionsformen oder Sprungregeln verwendet als das Spiel, beweist ein bestandener Test wenig. Für schwierige Sprünge lohnt es sich, die tatsächliche Bewegung mit denselben Eingaben und denselben Physikschritten vorab durchlaufen zu lassen.
+
+## Aus Landepunkten wird eine Karte
+
+Markiere alle Positionen, an denen die Figur sicher stehen kann. Für jede davon probierst du aus, wohin sie mit einem erlaubten Manöver gelangen kann. Ein Schritt nach rechts, ein kurzer Sprung, ein langer Sprung mit Anlauf, ein Fall auf einen Vorsprung. Für jede gelungene Bewegung zeichnest du einen Pfeil vom Ausgangspunkt zur Landung.
+
+Auf einmal kannst du die Kreide aus Kapitel sechs wieder hervorholen. Du verteilst deine Zahlen entlang der Pfeile. Diesmal zählen sie Manöver. Ein Fall von einer hohen Kante kann einen Pfeil nach unten erzeugen, ohne dass ein Pfeil zurück existiert. Für eine Lieferung mit Rückweg musst du daher beide Richtungen prüfen.
+
+Und der Anlauf? Wenn du mit voller Geschwindigkeit einen Sprung schaffst, aus dem Stand aber nicht, beschreibt der Ort allein deinen Zustand unvollständig. Entweder nimmst du die Geschwindigkeit in die Suche auf oder du definierst das Manöver so, dass es den gesamten benötigten Anlauf auf sicherem Boden mitprüft. Andernfalls verknüpft die Suche zwei einzeln mögliche Aktionen, die sich unmittelbar nacheinander gar nicht ausführen lassen.
+
+Das ist der Grund, weshalb ein Generator für ein Hüpfspiel oft erstaunlich viel über die Spielfigur weiß. Die Breite einer Schlucht bekommst du aus den Kacheln. Ob sie eine Herausforderung, ein Hindernis für später oder eine Sackgasse ist, hängt von den Fähigkeiten des Spielers ab.
+
+## Die letzte Lieferung
+
+Wechsle noch einmal ins Kartenlabor. Setze die Insel zurück, trage als Seed 111 ein und bestätige mit der Eingabetaste. Lass dir zuerst den Weg bei 0,46 anzeigen. Bevor du die Flut einschaltest, versuche mit dem Finger einen Ersatzweg zu finden. Verfolge dabei besonders die Stellen, an denen der helle Weg dicht am Wasser entlangläuft.
+
+Bei Ebbe braucht der Bote 39 Schritte. Bei Flut sind es 47. Diesmal kostet die Flut acht Schritte, die Lieferung bleibt möglich. Wenn der Spieler beim ersten Blick auf die Karte die Gezeiten abschätzen und dann zwischen Aufbruch und Warten entscheiden soll, könnte genau diese Insel interessanter sein als unser vertrauter Seed 526 mit seinem fest eingebauten Brett.
+
+Nimm dagegen an, der erste Spieltag soll dem Spieler zeigen, wie man einen Steg baut. Jetzt würde ich Insel 526 auswählen. Ich würde das Holz westlich des Engpasses platzieren und die Zustellung bei Flut beginnen lassen. Vor dem Speichern der Karte würde ich dreimal nachsehen. Erreicht der Bote zuerst das Holz? Kann er von seiner Seite aus an der richtigen Stelle bauen? Kommt er danach wirklich bis B?
+
+Eine automatische Prüfung nur des fertigen Wegs hätte einen besonders ärgerlichen Fehler übersehen. Du könntest das Holz auf das andere Ufer gelegt haben.
+
+Wenn ich an dieser Stelle eine eigene Welt bauen würde, hätte ich eine Frage an den Entwurf, noch bevor ich die erste Zahl würfle. Welche Entscheidung soll der Spieler beim Anblick dieser Landschaft treffen? Für einen Boten reicht als Anfang ein Brief, den man bei Ebbe zu Fuß austragen kann. Die wichtigste Zeile im Generator ergibt sich daraus, was bei Flut passieren soll.
+
+## Zum Weiterlesen und Ausprobieren
+
+Im [Ordner zu diesem Buch](https://github.com/dasheck0/books/tree/master/game-development/how-2d-worlds-take-shape/de) liegt das Kartenlabor als einzelne HTML-Datei neben dem Buch. Lade sie herunter und öffne sie im Browser. Phaser und die gezeichneten Kacheln sind darin enthalten. Unter „materials“ findest du den lesbaren Quellcode, die [Quellen mit Kapitelbezug](https://github.com/dasheck0/books/blob/master/game-development/how-2d-worlds-take-shape/de/materials/procedural-2d-terrain-sources.md) und die Prüfdatei für die 200 Inseln.
+
+Wenn du nur eine Stelle im Programm lesen möchtest, such in der JavaScript-Datei nach *function build*. Dort stehen auf wenigen Zeilen die Entscheidungen, die aus einem Rauschfeld eine Landschaft machen. Folge dann dem Aufruf von *flood*. Du kennst die Funktion inzwischen aus zwei Perspektiven. Einmal warst du das Wasser. Einmal warst du der Bote.

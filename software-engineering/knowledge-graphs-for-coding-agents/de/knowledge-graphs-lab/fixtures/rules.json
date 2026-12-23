@@ -1,0 +1,30 @@
+[
+  {
+    "id": "R7",
+    "version": 1,
+    "profile": "event",
+    "status": "retired",
+    "text": "Bekannte Leser vor der Änderung prüfen."
+  },
+  {
+    "id": "R7",
+    "version": 2,
+    "profile": "event",
+    "status": "approved",
+    "text": "Bei unabhängig ausgelieferten Lesern die alten und neuen Vertragsbeispiele je Leser prüfen. Fehlende Abdeckung offen ausweisen."
+  },
+  {
+    "id": "R2",
+    "version": 1,
+    "profile": "local",
+    "status": "approved",
+    "text": "Gemeinsam ausgelieferte Aufrufer im selben Build prüfen."
+  },
+  {
+    "id": "R9",
+    "version": 1,
+    "profile": "event",
+    "status": "proposed",
+    "text": "Zahlenfolgen immer als Text behandeln."
+  }
+]

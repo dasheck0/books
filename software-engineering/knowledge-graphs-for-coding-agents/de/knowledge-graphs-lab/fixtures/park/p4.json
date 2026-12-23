@@ -1,0 +1,19 @@
+{
+  "project": "park",
+  "revision": "p4",
+  "sequence": 4,
+  "profile": "event",
+  "contract": "entry.v2",
+  "producer": "gate",
+  "registryComplete": true,
+  "readers": [
+    {
+      "id": "scanner",
+      "test": "scanner.test"
+    }
+  ],
+  "decision": {
+    "id": "ADR-8",
+    "text": "Eintritt ist nur im Zeitfenster gültig."
+  }
+}

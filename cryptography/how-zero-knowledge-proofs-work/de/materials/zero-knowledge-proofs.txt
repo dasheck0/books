@@ -1,0 +1,818 @@
+{"language":"de","topic":"Kryptografie","title":["Zero-Knowledge","Proofs"],"subtitle":["Wie du etwas beweist, ohne dein","Geheimnis zu verraten"],"intro":"Zwei Stimmen, zwei gültige Beweise. Darf der Verein beide zählen? Vom Spiel mit vier Umschlägen bis zu einer anonymen Abstimmung.","note":"KI-generiert für die eigene Lektüre. Fehler möglich. Vor dem Zitieren Originale prüfen. Haftungshinweise und MIT-Lizenz am Ende.","edition":"Persönliche Ausgabe","readerNotice":"KI-generiert für die persönliche Lektüre. Fehler sind möglich. Prüfe vor dem Zitieren die Originalquellen. Soweit gesetzlich zulässig, übernehme ich keine Gewähr und keine Haftung für Folgen aus Nutzung oder Zitation. Zwingende gesetzliche Haftung bleibt unberührt."}
+
+# Zwei Stimmen für den Samstag | Was genau hat der Server geprüft?
+
+Am Montag um neun legt dir Mira zwei Ausdrucke auf den Tisch. Sie betreibt mit ein paar Freunden eine offene Werkstatt. Unten stehen die Drehbänke, im ersten Stock ein Lasercutter und ganz oben die Kaffeemaschine, wegen der man sich im Verein ernsthaft Gedanken um den Brandschutz macht.
+
+Der Verein hat Geld für einen zusätzlichen Öffnungstag. Zur Wahl stehen Samstag und Sonntag. 312 Mitglieder dürfen abstimmen. Mira hat versprochen, dass hinterher niemand eine Liste mit Namen und Entscheidungen in der Hand hält. Ein Mitglied, eine Stimme. So stand es in der Einladung.
+
+Auf dem ersten Ausdruck steht Samstag. Auf dem zweiten auch. Beide Nachrichten kamen am Sonntagabend kurz vor acht an, mit weniger als einer Sekunde Abstand. Die beiden Beweise sind unterschiedlich. Hinter beiden steht das Ergebnis der Prüfung.
+
+> Gültig.
+
+„Kann ich die beiden zählen?“, fragt Mira.
+
+Stell dir vor, du hast das System gebaut. Du kannst den Quellcode aufmachen, du hast die eingegangenen Nachrichten und du kannst jede kryptografische Prüfung wiederholen. Welches Feld würdest du als Erstes vergleichen?
+
+![Zwei Ausschnitte aus dem Eingang der Werkstatt. Die Kürzel stehen für verschiedene Beweisdateien. Ein Teil der Daten fehlt auf den Ausdrucken.](figures/zero-knowledge-proofs-receipts.png)
+
+Vielleicht sind zwei Leute im selben Moment aus der Mitgliederversammlung nach Hause gekommen. Vielleicht hat jemand zweimal auf einen Knopf gedrückt. Die unterschiedlichen Beweisdateien scheinen für die erste Erklärung zu sprechen. Wir werden noch herausfinden, wie viel dieses Indiz wert ist.
+
+Die Werkstatt, alle Personen und die Messwerte dieser Geschichte sind erfunden. Die Protokolle, an denen wir die Lösung entwickeln, gibt es wirklich. Du brauchst für die Reise ein bisschen Wahrscheinlichkeitsrechnung, die Bereitschaft, ein paar Kästchen auszumalen, und eine Gewohnheit, die du aus der Softwareentwicklung vermutlich schon mitbringst. Wenn eine Funktion *true* zurückgibt, möchtest du wissen, wofür.
+
+## Eine Lösung vor dem ersten Stück Kryptografie
+
+Wie würdest du das mit Papier lösen? Mira sitzt am Eingang und hat eine Mitgliederliste vor sich. Du sagst deinen Namen, sie macht einen Haken und gibt dir einen identischen, unbeschrifteten Stimmzettel. Du gehst hinter einen Vorhang, kreuzt Samstag an und steckst den gefalteten Zettel in eine Urne. Vor dem Auszählen schüttelt jemand die Urne gründlich.
+
+Achte darauf, wie geschickt ihr die Arbeit verteilt habt. In dem Moment, in dem Mira deinen Namen kennt, weiß sie noch nicht, was du ankreuzen wirst. In dem Moment, in dem die Auszählenden dein Kreuz sehen, wissen sie nicht mehr, welcher Zettel deiner war. Und der Haken auf der Liste verhindert, dass du einfach noch einen abholst.
+
+Nun verlegt ihr die Wahl ins Netz. Du meldest dich mit deinem Vereinskonto an, klickst auf Samstag und der Server entfernt vor dem Schreiben in die Datenbank deine Mitgliedsnummer. Mira zeigt dir stolz die Tabelle. Zwei Spalten. Laufende Nummer und Wochentag.
+
+Würdest du ihr Versprechen unterschreiben?
+
+Der Server hat die Entscheidung und deine Identität im selben Moment gesehen. Vielleicht hat die Anwendung beides tatsächlich sofort getrennt. Vielleicht hat ein Fehlerprotokoll die ursprüngliche Anfrage aufgehoben. Aus den zwei Spalten kannst du das nicht ablesen. In der Papierfassung konnte eine einzelne Person am Eingang ihren Teil der Arbeit erledigen, ohne deine Entscheidung je zu Gesicht zu bekommen.
+
+Für unser Buch machen wir die Frage noch interessanter. Der Server darf die einzelne Entscheidung lesen. Er soll selbst überprüfen können, dass sie aus dem Kreis der Mitglieder kommt. Dafür soll er weder deinen Namen erfahren noch wissen müssen, an welcher Stelle der Liste du stehst.
+
+## Warum ein schwarzer Balken nicht reicht
+
+Nimm eine Kopie deines Mitgliedsausweises. Schwärze Namen, Foto, Geburtsdatum und die Nummer. Übrig bleiben das Vereinslogo und das Wort „Mitglied“. Du hast ziemlich genau die Information übrig gelassen, die der Server wissen soll. Leider hast du ihm damit auch die Mittel genommen, deinen Ausweis von einem nachgemachten Stück Papier zu unterscheiden.
+
+Jetzt stell dir vor, du könntest dem Server stattdessen eine kleine Datei schicken. Mithilfe dieser Datei und eines öffentlich bekannten Werts für die Mitgliederliste lässt sich eine Behauptung prüfen.
+
+> Ich kenne ein Geheimnis, das zu einem Eintrag auf dieser Liste gehört.
+
+Du schickst weder das Geheimnis noch die Nummer des Eintrags mit. Der Server kann selbst nachrechnen, ob er den Nachweis akzeptieren soll. Wie kann es etwas zum Nachrechnen geben, wenn du ausgerechnet die entscheidende Information weglässt?
+
+Diese Frage führt mitten in die Idee eines *Zero-Knowledge Proof*, auf Deutsch häufig Nullwissenbeweis. Die Bezeichnung ist ein bisschen unglücklich. Natürlich lernt der Server etwas. Er wollte ja gerade erfahren, ob du zum zugelassenen Kreis gehörst. Das „Zero“ bezieht sich darauf, was er durch die Art des Beweisens über die öffentliche Aussage hinaus erfährt.
+
+Wie man diesen letzten Satz so genau macht, dass zwei Mathematiker sich darüber verständigen können, ist eine der schönsten Ideen der Informatik. Dafür werden wir später ein Gespräch nachstellen, an dem einer der beiden Gesprächspartner nie teilgenommen hat.
+
+## Drei Dinge, die du auseinanderhalten solltest
+
+Verlass kurz die Werkstatt. Stell dir vor, du hast ein schwieriges Sudoku gelöst und möchtest mir das beweisen, ohne mir die Lösung zu schicken. Auf meinem Tisch liegt das Rätsel mit den vorgedruckten Ziffern. Auf deinem Tisch liegt zusätzlich ein ausgefülltes Raster.
+
+Das Rätsel auf meinem Tisch ist der öffentliche Teil. Wir nennen ihn *Instanz* und schreiben dafür x. Du darfst davon ausgehen, dass ich genau diese Zahlen kenne. Das ausgefüllte Raster ist dein privater *Witness*. Das Wort wird oft mit „Zeuge“ übersetzt. Gemeint ist hier ein Datensatz, mit dessen Hilfe eine Prüfung gelingen kann. Wir schreiben dafür w.
+
+Jetzt brauchen wir noch eine gemeinsame Regel R. Gehe alle Zeilen, Spalten und Blöcke durch. Prüfe, dass sie jeweils die Ziffern eins bis neun genau einmal enthalten und dass jede vorgedruckte Ziffer an ihrem Platz geblieben ist. Für das Ergebnis dieser Prüfung schreibt man ganz knapp R(x, w).
+
+![Die Prüfregel bekommt gedanklich beide Eingaben. Im späteren Beweisverfahren behält die beweisende Seite den Witness bei sich. Der Prüfer kennt x und die gemeinsam vereinbarte Regel.](figures/zero-knowledge-proofs-relation.png)
+
+Die Aussage, um die wir ringen, lautet nun „Zu diesem Rätsel gibt es mindestens eine gültige Lösung“. Die Lösung selbst ist ein Weg, mich davon zu überzeugen. Wenn du sie mir gibst, bin ich in einer Minute fertig. Du hast dann allerdings ein Problem, falls wir beide an demselben Preisrätsel teilnehmen.
+
+Ein Zero-Knowledge-Verfahren verändert die Art, wie du mich überzeugst. Wir dürfen dieselbe Regel behalten. Du bleibst die Person mit dem ausgefüllten Raster. Ich erhalte etwas anderes, mit dem ich die Behauptung prüfen kann.
+
+In der Fachliteratur heißt deine Rolle *Prover*. Ich bin der *Verifier*. Beides können Programme sein. Dein Smartphone kennt das Geheimnis. Auf der anderen Seite der Leitung steht ein Dienst, dessen Betreiber du noch nie getroffen hast.
+
+## Die kleine Lücke zwischen „es gibt“ und „ich kenne“
+
+Angenommen, die Zeitung garantiert für jedes ihrer Sudokus eine Lösung. Ich glaube dem Verlag und weiß damit schon, dass dein Rätsel lösbar ist. Ob *du* die Lösung kennst, ist für mich immer noch völlig offen.
+
+Genau diese Lücke ist bei der Werkstatt wichtig. Die Liste hat 312 Einträge. Dass irgendein Mitglied existiert, wird kaum jemand bestreiten. Mira braucht einen Nachweis, dass die Person oder das Gerät hinter einer Einreichung über ein passendes Geheimnis verfügt. Ein solcher Nachweis braucht eine zusätzliche Eigenschaft, einen *Proof of Knowledge*. Wir werden sie später genauer von der Geheimhaltung trennen.
+
+Und noch etwas fehlt. Im ersten Satz über die Mitgliederliste kommt weder der Samstag vor noch die Frage, wie oft jemand seine Stimme abgegeben hat. Schon an dieser Stelle kannst du Mira sagen, warum die beiden grünen Haken für eine Antwort zu wenig sind.
+
+## Ein Experiment für den Küchentisch
+
+Bevor wir eine Mitgliedschaft auf dem Smartphone beweisen, werden wir vier Umschläge auf einen Tisch legen. In jedem steckt eine Farbe. Du wirst gleich bestimmen dürfen, welche zwei du sehen willst. Wenn ich meine Sache gut mache, wirst du mir am Ende glauben, dass ich vier Kurse in drei Zeitslots unterbringen kann. Mein Stundenplan bleibt bei mir.
+
+Es lohnt sich, das einmal selbst zu spielen. Zum Buch gehört das *Beweislabor*. Speichere die HTML-Datei und öffne sie im Browser. Alle Versuche stehen auch im Buch. Die zwei Stunden schließen Zeit für das Labor und die kleinen Rechnungen ein.
+
+Für den ersten Versuch darfst du etwas tun, was du bei einer echten Abstimmung selten kannst. Du sitzt auf der Seite des Prüfers und bestimmst selbst, welche Frage du mir stellst.
+
+# Vier versiegelte Umschläge | Wie aus einer Nachfrage ein Beweis wird
+
+Mira hat am Samstag drei Zeitfenster frei. Um neun, um zwölf und um drei können jeweils mehrere Kurse stattfinden. Es gibt vier Kurse, die wir A, B, C und D nennen. A und B brauchen dieselbe Absauganlage. B und C werden von derselben Person geleitet. C und D belegen beide den großen Raum. Und wer D hält, möchte unbedingt an A teilnehmen.
+
+A darf also nicht gleichzeitig mit B laufen, B nicht mit C, C nicht mit D und D nicht mit A. Das ist zunächst alles. Zeichne die vier Buchstaben als Ecken eines Quadrats und verbinde die Paare, die sich stören.
+
+![Jede Linie verbietet ein gemeinsames Zeitfenster. Rechts sind zwei gültige Pläne eingezeichnet. Die Zahlen bezeichnen die drei verfügbaren Zeiten. Vergleiche A und C.](figures/zero-knowledge-proofs-square.png)
+
+Wenn du A und C auf neun Uhr legst und die anderen beiden Kurse auf zwölf, klappt es. Du hast sogar noch einen Termin übrig. Genauso gut könntest du C auf drei Uhr verschieben. Auch dann gibt es keinen Konflikt. Ob A und C zusammen stattfinden, ist also eine echte Information über meinen Plan. Aus der Aufgabenstellung allein folgt es nicht.
+
+Im Alltag würdest du jetzt vermutlich sagen, ich solle mich mit meinem geheimen Stundenplan nicht so anstellen. Das winzige Beispiel hat einen Vorteil. Du kannst jede Behauptung, die ich in den nächsten Minuten mache, selbst kontrollieren. Denk dir für die Anwendung später ein paar Hundert Veranstaltungen und einen noch unveröffentlichten Spielplan.
+
+## Auf welche Frage würdest du bestehen?
+
+Ich behaupte, eine gültige Einteilung zu haben. Du möchtest A und B kontrollieren. Ich zeige dir neun und zwölf. Dann möchtest du B und C sehen. Ich zeige dir neun und drei. Alles bestens?
+
+Schau noch mal auf B. Gerade eben lag der Kurs um zwölf. Jetzt liegt er um neun. Ich habe auf jede deiner Fragen eine für sich überzeugende Antwort gegeben. Nur passen die Antworten nicht zu einem gemeinsamen Plan.
+
+Du veränderst die Spielregeln. Ich schreibe die vier Zeiten auf vier Karten, stecke sie in blickdichte Umschläge und lege sie mit den Buchstaben nach oben auf den Tisch. Erst jetzt entscheidest du, welches der vier verbundenen Paare du sehen willst. Ich darf die Umschläge weder vertauschen noch ersetzen. Du öffnest genau zwei.
+
+In einer Runde bekommst du nur einen kleinen Ausschnitt. Trotzdem hat sich etwas Grundlegendes geändert. Auch für die drei Fragen, die du nicht gestellt hast, lag schon eine Antwort auf dem Tisch.
+
+## Ein Versprechen mit zwei Eigenschaften
+
+Das digitale Gegenstück eines solchen Umschlags heißt *Commitment*. Zwei Personen wünschen sich daran ganz unterschiedliche Dinge.
+
+Ich möchte sicher sein, dass du von außen nicht erkennen kannst, welche Zeit darinsteht. Das ist *Hiding*. Du möchtest sicher sein, dass ich den Inhalt später nicht anders auslegen kann. Das ist *Binding*. Ein durchsichtiger, fest verschweißter Beutel wäre ausgezeichnet im zweiten Punkt und eine Katastrophe im ersten.
+
+Bei einem digitalen Commitment erzeuge ich aus der Nachricht und frischem privatem Zufall einen Wert. Den schicke ich dir. Wenn du später die Öffnung sehen darfst, liefere ich die Nachricht und die zum Prüfen nötigen Öffnungsdaten. Du überprüfst beides gegen den Wert, den du schon hattest.
+
+~~~
+c = Commit(Nachricht, Zufall)
+PrüfeÖffnung(c, Nachricht, Öffnungsdaten)
+~~~
+
+Die beiden Zeilen geben die Schnittstelle wieder. Welches konkrete Verfahren dahintersteht, entscheidet über die genauen Garantien. Für die nächsten Seiten stellen wir uns ideale Umschläge vor. Jeder enthält genau einen Wert. Außen ist außer der Beschriftung nichts zu erkennen. Der Inhalt lässt sich nach dem Hinlegen nicht mehr ändern.
+
+Damit hast du mich festgelegt. Allerdings kennst du jetzt nach der ersten Frage zwei meiner vier Termine. Wir sind bei der Überzeugungskraft weitergekommen und haben dabei die Vertraulichkeit aus den Augen verloren.
+
+## Was an einer Uhrzeit wichtig ist
+
+Um den Konflikt zwischen A und B zu prüfen, brauchst du die Uhrzeit gar nicht. Du brauchst nur die Antwort auf eine Frage. Steht auf beiden Karten dasselbe?
+
+Ich tausche deshalb die drei Zeiten gegen drei Farben. Heute steht Kupfer für neun, Blau für zwölf und Grün für drei. Diese Zuordnung bleibt bei mir. Wenn du A und B öffnest, siehst du Kupfer und Blau. Du weißt, dass die beiden Termine verschieden sind. Welcher der beiden früher liegt, kannst du nicht sagen.
+
+Für eine ganze Runde verwende ich genau eine gemeinsame Übersetzung. Würde ich jedem Kurs einzeln irgendeine Farbe geben, hätten die Farben mit den Gleichheiten meines Plans nichts mehr zu tun. Eine gemeinsame Umbenennung dagegen erhält jede Gleichheit und jeden Unterschied.
+
+![Eine zufällig gewählte Übersetzung gilt für alle Kurse derselben Runde. Beim nächsten Mal tauschen die Farben ihre Bedeutung. Die Uhrzeiten auf der linken Seite gehören nur zur Erklärung.](figures/zero-knowledge-proofs-rename.png)
+
+Schreib alle Möglichkeiten auf. Es gibt drei Entscheidungen für die Farbe von neun Uhr, dann noch zwei für zwölf und schließlich eine für drei. Insgesamt sechs. Ich ziehe jedes Mal eine der sechs Möglichkeiten mit derselben Wahrscheinlichkeit. Mathematiker nennen eine solche Umordnung eine *Permutation*.
+
+Das Quadrat mit seinen Linien ist ein Graph. Die Aufgabe, jedem Punkt eine von drei Farben zu geben, sodass verbundene Punkte verschieden aussehen, heißt *Dreifärbung*. Die [Vorlesung über Graphfärbung in Yale](https://zoo.cs.yale.edu/classes/cs461/2009/attach/ln19.html) beschreibt das Verfahren, das wir hier mit Kursen nachspielen.
+
+## Genau eine Frage pro Tisch
+
+Du wählst A und B. Ich öffne Kupfer und Blau. Du nickst. Jetzt möchtest du B und C sehen. Wenn ich dir den dritten Umschlag vom selben Tisch gebe und darin Kupfer steckt, hast du etwas gelernt, das du gar nicht prüfen solltest. A und C finden zur selben Zeit statt.
+
+Also räume ich nach deiner ersten Frage alle vier Umschläge ab. Für die zweite Runde mische ich die Zuordnung der Farben neu und nehme vier neue Umschläge mit frischem Zufall. Jetzt öffne ich für B und C etwa Grün und Blau.
+
+Dass B eben noch blau und jetzt grün war, ist diesmal kein Widerspruch. Innerhalb einer Runde konnte ich mich nach deiner Frage nicht umentscheiden. Zwischen zwei Runden haben die Farben absichtlich keine feste Bedeutung.
+
+Falls du vorhin über das wechselnde B gestolpert bist, stellt sich jetzt eine sehr berechtigte Frage. Woher weißt du denn, dass ich in der zweiten Runde noch denselben Stundenplan benutze?
+
+Du weißt es nicht. Unser Beweis soll dich überzeugen, dass *eine* gültige Einteilung existiert. Ob ich durchgehend an meinem Lieblingsplan festhalte, war nie Teil der Aussage. Wollte Mira genau den gestern hinterlegten Stundenplan freigeben, müssten wir diesen Plan eigens an die Aussage binden. Merk dir diese Unterscheidung. Bei den Stimmzetteln brauchen wir sie wieder.
+
+## Ein Termin zu wenig
+
+Am Freitag fällt ein zweiter Raum aus. Plötzlich vertragen sich auch A und C sowie B und D nicht mehr. Zeichne beide Diagonalen ins Quadrat. Jeder Kurs ist mit jedem anderen verbunden.
+
+![Links vier Konflikte, rechts sechs. Rechts brauchen vier Kurse vier verschiedene Zeiten. In der gezeigten Belegung haben A und C trotzdem dieselbe Zeit. Nur eine der sechs Fragen deckt das auf.](figures/zero-knowledge-proofs-six.png)
+
+Du brauchst keine Kryptografie, um zu sehen, dass mein Auftrag jetzt unmöglich ist. Stell vier Tassen auf drei Untersetzer. Irgendwo stehen mindestens zwei auf demselben. Da jedes Paar miteinander im Konflikt ist, muss bei jeder Belegung mindestens eine Linie zwei gleiche Farben verbinden.
+
+Ich kann fünf von sechs Fragen bestehen, indem ich eine Farbe doppelt und die anderen beiden je einmal verwende. Mehr geht nicht. Wenn du eine der sechs Linien gleichverteilt zufällig auswählst, liegt meine Chance, die Runde zu überstehen, bei höchstens fünf Sechsteln.
+
+Zum ersten Mal haben wir einen Grund, weshalb du mir nach einer Reihe gelungener Vorführungen glauben könntest. Er steckt im Zeitpunkt deiner Frage. Ich musste schon vorher auf einem Tisch mit vier verschlossenen Umschlägen Platz für eine Antwort auf jede mögliche Frage schaffen. In der unmöglichen Variante gelingt das niemandem.
+
+## Setz dich auf die andere Seite
+
+Öffne im Labor „Umschläge“. Wähle das Quadrat und klicke auf eine Verbindung. Zwei Karten drehen sich um. Schau auf die beiden Buchstaben und die Farben. Starte die nächste Runde und frage nach derselben Verbindung. Die Farben dürfen wechseln, sie dürfen zufällig auch noch einmal genauso aussehen. Gleich sein dürfen die beiden Enden eines verbundenen Paars innerhalb einer gültigen Runde nie.
+
+Schalte auf „Alle sechs Paare“. Suche zuerst selbst, dann lass den Zufall wählen. Das Modell verteilt die unvermeidliche Kollision für jede neue Runde aufs Neue. Du kannst also Glück haben und sie beim ersten Mal sehen. Du kannst auch zehn unauffällige Antworten in Folge bekommen.
+
+Das Labor ist ein Anschauungsmodell. Dein Browser kennt sämtliche Karten, weil er beide Seiten spielt. Die Umschläge sind dort Bilder auf dem Bildschirm. Ein echter digitaler Prüfer würde nur die Commitments und die ausdrücklich geöffneten Inhalte erhalten.
+
+Angenommen, du lässt den Zufall zehnmal wählen und siehst zehnmal zwei verschiedene Farben. Würdest du Mira jetzt versichern, dass der neue Stundenplan aufgeht?
+
+# Ein Gespräch, das nie stattfand | Was „zero“ in Zero Knowledge bedeutet
+
+Ich habe die unmögliche Aufgabe angenommen und bin zehn Runden lang davongekommen. Du hast jedes Mal selbst zugesehen, wie die Umschläge auf den Tisch kamen. Du hast die Linie jedes Mal zufällig gezogen. Und trotzdem weißt du, dass es keine Lösung gibt.
+
+Wie oft muss man diesen Versuch wohl durchführen, bis uns so eine Geschichte einmal passiert?
+
+## Eine ziemlich lange Glückssträhne
+
+In der ersten Runde bleiben von sechs gleich wahrscheinlichen Fragen fünf, die ich bestehen kann. In der zweiten Runde gibt es für jede davon wieder sechs Möglichkeiten. Von den 36 möglichen Folgen aus zwei Fragen lassen mich 25 passieren. Meine Chance nach zwei Runden liegt also bei 25 geteilt durch 36, knapp 69,4 Prozent.
+
+Jede neue Runde multipliziert die bisherige Chance mit höchstens fünf Sechsteln. Für zehn Runden, wenn ich immer genau einen Konflikt übrig lasse, ergibt das rund 16,15 Prozent. Wenn sechs Leute unabhängig voneinander das Experiment machen, würde man im Mittel ungefähr einen erfolgreichen Durchlauf erwarten. So außergewöhnlich war meine Geschichte gar nicht.
+
+![Jedes Mal wird unter allen sechs Paaren neu gezogen. Die Kurve zeigt, wie häufig ein Plan mit genau einer Kollision alle bisherigen Prüfungen überstehen würde. Die markierten Werte sind berechnet.](figures/zero-knowledge-proofs-odds.png)
+
+Nach 20 Runden sind es noch etwa 2,61 Prozent. Nach 26 Runden liegen wir erstmals unter einem Prozent. 38 Runden bringen uns unter ein Promille. Du kannst im Labor die Zahl der Runden verschieben. Achte auf den Unterschied zwischen 25 und 26. Die Schwelle von einem Prozent ist eine Entscheidung, die du mitbringst. Die Kurve selbst hat dort keinen Knick.
+
+Was, wenn ich nach jeder Runde überlege, an welches Paar ich den nächsten Konflikt lege? Solange die neue Frage unabhängig und gleichverteilt kommt und ich mich vorher festlegen muss, bleibt dasselbe Argument bestehen. Ganz gleich, wie die bisherige Unterhaltung verlief, in der nächsten Runde passt mindestens eine der sechs Antworten nicht. Das genügt für die Schranke.
+
+Die Rechnung gilt für unser kleines Spiel mit idealen Umschlägen. Digitale Verfahren berücksichtigen zusätzlich die Garantien der verwendeten Bausteine. Die 38 Runden aus der Abbildung sind keine Empfehlung für die Absicherung einer Anwendung.
+
+## Eine Zahl, zwei Leserichtungen
+
+Mira schaut auf die Kurve und sagt „Wenn der Plan 26 Runden bestanden hat, liegt die Wahrscheinlichkeit, dass er falsch ist, also unter einem Prozent.“
+
+Lass uns zwei Schulen besuchen. Die erste schickt ausschließlich Stundenpläne zu uns, die bereits von zwei Lehrkräften geprüft wurden und wirklich aufgehen. Die zweite hat einen Fehler in ihrer Raumverwaltung. Sie schickt uns ausschließlich unlösbare Aufgaben mit den sechs Konflikten von eben.
+
+In der ersten Schule gehört jeder bestandene Versuch zu einer lösbaren Aufgabe. In der zweiten Schule gehört jeder bestandene Versuch zu einer unlösbaren Aufgabe. Die Prüfregel ist in beiden Schulen dieselbe. Wir haben nur verändert, was überhaupt zum Test antritt.
+
+Unsere Rechnung fing mit einer festen Annahme an. Die Aussage ist falsch. Wie oft akzeptiert der Prüfer trotzdem? Miras Frage beginnt am anderen Ende. Der Prüfer hat akzeptiert. Wie oft war die Aussage falsch? Für die zweite Frage bräuchtest du unter anderem eine Vorstellung davon, wie viele wahre und falsche Behauptungen vorher eingereicht wurden.
+
+## Drei getrennte Versprechen
+
+Jetzt haben die Fachwörter einen Platz. Wenn eine gültige Einteilung vorliegt und beide Seiten die Regeln befolgen, wird jede Runde bestanden. Diese Eigenschaft heißt *Vollständigkeit*, auf Englisch *Completeness*. In unserem Spiel ist sie perfekt. Manche anderen Verfahren lassen eine kleine Wahrscheinlichkeit zu, dass auch ein korrekter Nachweis scheitert.
+
+Die zweite Eigenschaft ist *Soundness*. Bei einer falschen Aussage soll es einer beweisenden Seite nur mit begrenzter Wahrscheinlichkeit gelingen, den regelkonformen Prüfer zu überzeugen. Dazu haben wir eben eine konkrete obere Schranke berechnet.
+
+Für die dritte Eigenschaft wechseln wir den Blickwinkel. Angenommen, ich bin ehrlich und besitze tatsächlich einen gültigen Plan. Was kannst du aus dem Gespräch über meinen Plan herausfinden? Diese Frage betrifft *Zero Knowledge*.
+
+Wenn ich den gesamten Plan offen auf den Tisch lege, sind die ersten beiden Aufgaben sehr leicht zu lösen. Jeder kann alles prüfen. Das dritte Versprechen habe ich damit gebrochen. Umgekehrt könnte ein Prüfer die Augen schließen, jedes Mal „passt“ sagen und rein gar nichts über meinen Plan erfahren. Diesmal scheitert die zweite Eigenschaft.
+
+Es gibt also keine gemeinsame Skala, auf der ein Verfahren einfach mehr oder weniger gut beweist. Du musst wissen, wessen Verhalten du gerade voraussetzt und welche Seite du schützen willst.
+
+## Eine Wette um ein Protokoll
+
+Wir kehren zum lösbaren Quadrat zurück. Ich habe vor mir einen gültigen Plan, den du nicht kennst. Mira sitzt im Nebenraum. Am Ende bekommt sie einen Zettel. Darauf stehen die zufällig ausgewählte Kante und die beiden geöffneten Farben, jeweils in der Reihenfolge der Buchstaben. Alle verschlossenen Umschläge haben im Gedankenexperiment dieselbe undurchsichtige Außenseite.
+
+Es gibt zwei Möglichkeiten, wie dieser Zettel entstanden sein könnte. Wir haben gerade eine Runde gespielt. Oder jemand hat sich im Nebenraum hingesetzt, einen Würfel und eine Münze genommen und den Zettel selbst geschrieben, ohne meinen Plan zu kennen.
+
+Wie würdest du die zweite Person anweisen, damit Mira beim Lesen keinen Unterschied feststellen kann?
+
+Die Kante ist leicht. Ziehe eine der vier Linien mit gleicher Wahrscheinlichkeit. Für die Farben musst du ein wenig genauer hinsehen. Angenommen, es ist A und B. Auf meinem gültigen Plan stehen dort zwei unterschiedliche Zeiten. Die zufällige Übersetzung kann aus der ersten Zeit jede der drei Farben machen. Für die zweite bleiben zwei übrig. Damit gibt es sechs gleich wahrscheinliche geordnete Paare.
+
+![Links steht die Farbe des ersten, rechts die des zweiten geöffneten Kurses. Jedes geordnete Paar tritt bei einer frischen, gleichverteilten Umbenennung mit Wahrscheinlichkeit 1/6 auf.](figures/zero-knowledge-proofs-pairs.png)
+
+Du brauchst meinen Plan für den Zettel also überhaupt nicht. Wähle eine Kante, würfle eines der sechs Paare, schreib beides auf. Jede der 24 möglichen Beobachtungen kommt bei dir mit Wahrscheinlichkeit 1/24 vor. Genau wie in der echten Runde.
+
+Das gilt, wenn A und C bei mir gleichzeitig stattfinden. Es gilt auch, wenn A und C auf verschiedene Zeiten fallen. Jede erlaubte Beobachtung ist in beiden Fällen gleich wahrscheinlich. Du kannst eine Million solcher Zettel über denselben Plan anfordern. Bei frischer unabhängiger Umbenennung pro Runde und jeweils nur einer Kante hilft dir die Sammlung nicht, die beiden Varianten auseinanderzuhalten.
+
+## Eine erstaunlich starke Definition
+
+Die Person, die das Gespräch ohne mein Geheimnis nachstellt, heißt *Simulator*. Das Gedankenexperiment liefert ein Kriterium für die Behauptung, du hättest beim Prüfen nichts Zusätzliches gelernt.
+
+Angenommen, du könntest aus dem Zettel zuverlässig etwas über meinen Plan berechnen, das du vorher nicht wusstest. Dann könntest du den Zettel auch erst selbst erzeugen und dieselbe Berechnung darauf anwenden. Dafür hättest du mich nie gebraucht. Diese Idee der Simulation ist eng mit der Arbeit von [Goldwasser, Micali und Rackoff](https://epubs.siam.org/doi/abs/10.1137/0218012) über den Wissensgehalt interaktiver Beweise verbunden.
+
+Ein kleines Wort macht die Definition erstaunlich anspruchsvoll. Der Simulator muss *effizient* sein. Jemand, der erst in jahrelanger Arbeit alle Lösungen des Rätsels sucht und dann mein Verhalten nachspielt, würde dir wenig über die Geheimhaltung während einer kurzen Unterhaltung sagen.
+
+Bei unseren Papierzetteln sind die Wahrscheinlichkeiten exakt gleich. In der Fachsprache heißt diese Stufe *perfektes Zero Knowledge*, sofern die Gleichheit für die gesamte geforderte Sicht gilt. Bei *statistischem* Zero Knowledge darf ein vernachlässigbar kleiner Abstand bleiben. Bei *computational Zero Knowledge* verlangt man, dass kein im Modell effizienter Beobachter die beiden Welten mit mehr als vernachlässigbarem Vorteil unterscheiden kann. Das ist eine Aussage über unterscheidbare Verteilungen. Ein einzelner echt aussehender Zettel wäre als Begründung viel zu wenig.
+
+## Was auf unserem Zettel fehlt
+
+Ein Programm sieht mehr als zwei aufgedeckte Karten. Es hat die digitalen Commitments gespeichert. Es kennt seine eigenen Zufallsentscheidungen, die Öffnungsdaten, den Zustand, mit dem es in das Gespräch gegangen ist, und jede Nachricht, die es erhalten hat. Diese gesamte Sicht nennt man *View*.
+
+Bisher haben wir nur die sichtbaren Farben und die zufällige Frage eines Prüfers nachgebaut, der sich an unsere Spielregeln hält. Für ein digitales Protokoll muss die Simulation auch den übrigen Teil der Sicht erklären. Insbesondere darf ein neugieriger Prüfer seine Frage möglicherweise davon abhängig machen, was er zuvor erhalten hat.
+
+Man unterscheidet deshalb die Zusage für einen ehrlich mitspielenden Prüfer, *Honest-Verifier Zero Knowledge*, von stärkeren Zusagen, die auch abweichendes Verhalten berücksichtigen. Unsere kleine Rechnung ist eine vollständige Erklärung für die Zettelwette. Für eine allgemeine kryptografische Garantie brauchst du einen Beweis im jeweiligen Modell. Die [Vorlesungsnotizen aus Stanford](https://crypto.stanford.edu/cs355/18sp/lec3.pdf) führen den Schritt zur vollständigen Sicht aus.
+
+## Warum der nachgestellte Film nichts beweist
+
+Vielleicht rebelliert jetzt etwas in dir. Wenn jeder das Gespräch nachstellen kann, warum sollte Mira einem einzigen Beweis glauben?
+
+Entscheidend ist der Unterschied zwischen Dabeisein und Zuschauen. Du hast die vier Umschläge vor dir gesehen, als du deine Frage noch frei wählen konntest. Die Person im Nebenraum konnte bei der Herstellung ihres Zettels die Frage zuerst auswählen. Das fertige Blatt Papier hält diesen Unterschied nicht fest.
+
+Stell dir ein Video vor, in dem jemand zehnmal die nächste geworfene Münze vorhersagt. Du siehst zehn richtige Vorhersagen. Dann fragst du, wie viele Aufnahmen im Schneideraum liegen. Wenn du selbst die Münze hältst und die Vorhersage vor jedem Wurf feststeht, kannst du eine andere Gewissheit bekommen als beim Ansehen des fertigen Films.
+
+Das erklärt die Papierform. Miras Dienst hat aber eine Datei empfangen. Niemand aus dem Verein hat live neben einem Tisch mit Umschlägen gestanden. Wie kann ein Beweis, der nur als Datei ankommt, diese Überzeugungskraft bekommen?
+
+Dafür brauchen wir zuerst eine präzise Vorstellung davon, welche Arbeit in dieser Datei stecken soll. Wir fangen mit einer Abrechnung über genau zwölf Euro an.
+
+# Die Rechnung über zwölf Euro | Wie man eine Behauptung in Regeln übersetzt
+
+Am letzten Samstag hat die Werkstatt vier kleine Kostenpositionen für einen Einführungskurs angeboten. Schutzbrille drei Euro, Holz fünf, Farbe sieben, Fräszeit neun. Jeder Teilnehmer konnte genau zwei verschiedene Positionen wählen. Mira erstattet einem Teilnehmer zwölf Euro. Er möchte dem Kassenprüfer zeigen, dass die Summe zum Angebot passt, ohne zu sagen, was er ausgewählt hat.
+
+Wenn du ein bisschen im Kopf rechnest, findest du zwei Lösungen. Die Brille und die Fräszeit ergeben zwölf. Holz und Farbe ebenfalls. Für die nächsten Seiten behalten wir diese beiden Möglichkeiten im Blick. Die vier Preise und die Summe darf jeder sehen.
+
+Die erste Frage des Kassenprüfers ist unangenehm gut. „Hat der Mensch das denn überhaupt gekauft?“
+
+Das können wir bis jetzt unmöglich nachweisen. Wir können lediglich zeigen, dass die Summe mit einer erlaubten Auswahl vereinbar ist. Für eine Erstattung müssen wir später noch einen Beleg an diese Auswahl binden. Ich lasse den Beleg absichtlich für einen Moment weg. Es ist viel leichter, die Grenze einer Aussage zu erkennen, wenn man beide Lösungen im Kopf hat.
+
+## Vier kleine Schalter
+
+Lege für jede Position einen Schalter an. Er steht auf eins, wenn die Position ausgewählt wurde, sonst auf null. Die Schalter heißen der Reihe nach a, b, c und d. Für die erste Auswahl bekommst du 1, 0, 0, 1. Für die zweite 0, 1, 1, 0.
+
+![Zwei unterschiedliche Witnesses führen zum gleichen öffentlichen Ergebnis. Die dritte Spalte zeigt für jede Kombination, wie viele Positionen ausgewählt sind.](figures/zero-knowledge-proofs-switches.png)
+
+Eine Funktion im Shop würde vielleicht alle Positionen durchlaufen und bei gesetztem Häkchen den Preis zum Warenkorb addieren. Wir schreiben die Aufgabe so auf, dass jemand eine fertige Lösung mit kleinen Gleichungen prüfen kann.
+
+~~~
+a + b + c + d = 2
+3a + 5b + 7c + 9d = 12
+~~~
+
+Die erste Zeile zählt die gesetzten Schalter. Die zweite rechnet die Summe aus. Setze für einen Augenblick die Werte 0,5 für alle vier Schalter ein. In der ersten Zeile steht viermal ein Halb, also zwei. Die Preise summieren sich auf 24, die Hälfte davon ist zwölf. Beide Zeilen stimmen.
+
+Einen halben Kursplatz, eine halbe Schutzbrille und je eine halbe Portion der anderen Dinge haben wir nie angeboten. In unserer Vorstellung waren die vier Variablen Schalter. In unseren Gleichungen waren es bislang nur Zahlen.
+
+## Wie eine Zahl zum Schalter wird
+
+Wir möchten für jeden Schalter genau zwei zulässige Werte haben. Das Produkt zweier Zahlen ist in der Rechenwelt, die wir gleich verwenden, genau dann null, wenn mindestens einer der Faktoren null ist. Deshalb hilft diese kleine Gleichung.
+
+~~~
+a · (a − 1) = 0
+~~~
+
+Wenn a null ist, verschwindet der erste Faktor. Wenn a eins ist, verschwindet der zweite. Ein Halb liefert dagegen ein Halb mal minus ein Halb. Das Ergebnis ist minus ein Viertel. Damit fällt die halbe Brille heraus.
+
+Wir wiederholen die Bedingung für b, c und d. Zusammen mit den zwei Zeilen für Anzahl und Summe haben wir jetzt sechs Bedingungen. In jeder gültigen Lösung sind genau zwei Positionen ganz ausgewählt und ihr Preis beträgt zwölf.
+
+Das war deine erste kleine *Arithmetisierung*. Du hast eine Anforderung aus der Alltagssprache in eine Reihe von Rechenbeziehungen übersetzt. Jede einzelne Bedingung heißt *Constraint*. Ein arithmetischer *Circuit* legt fest, welche Werte bei einer Berechnung wie miteinander zusammenhängen.
+
+## Der Unterschied zwischen Rechnen und Prüfen
+
+Stell dir einen Lieferschein vor. Eine Spalte enthält die Stückzahl, eine den Einzelpreis und eine den Gesamtpreis. Im Shop berechnest du die dritte Spalte aus den ersten beiden. Beim Prüfen eines ausgefüllten Lieferscheins kannst du alle drei Zahlen als gegeben betrachten. Du kontrollierst, ob sie zusammenpassen.
+
+Genau so kannst du einen großen Rechenweg beschreiben. Für ein Zwischenergebnis schaffst du eine eigene Spalte. Die nächste Zeile darf auf dieses Ergebnis zugreifen. Taucht ein Wert an mehreren Stellen auf, muss überall derselbe Wert verwendet werden.
+
+![Die oberen vier Eingaben fließen jeweils in zwei Rechnungen ein. Zusätzlich wird jeder Schalter einzeln geprüft. Die Leitungen stehen für die Wiederverwendung desselben Werts.](figures/zero-knowledge-proofs-wires.png)
+
+Der Prover hat also oft viel mehr zu tun, als sein ursprüngliches Geheimnis einzulesen. Er berechnet die Zwischenwerte, mit denen sich die Bedingungen erfüllen lassen. Auch diese internen Werte gehören bei vielen Werkzeugen zum vollständigen Witness. Das kann aus einem winzigen geheimen Schlüssel eine beachtliche Menge an Arbeitsdaten machen.
+
+Eine verbreitete Form für solche Prüfungen erlaubt pro Zeile eine gewichtete Summe links, eine zweite gewichtete Summe rechts und eine dritte als Ergebnis. Erste Summe mal zweite Summe gleich dritte Summe. Eine Konstante ist dabei erlaubt. Für unsere Preiszeile könnten wir die Summe einfach mit eins multiplizieren. Für den Schalter stehen links a und rechts a minus eins, als Ergebnis null.
+
+Wenn du in einer Dokumentation *R1CS* liest, steckt hinter dem Kürzel *Rank-1 Constraint System* diese Form von Zeilen. Die [Dokumentation zu Circom](https://docs.circom.io/circom-language/constraint-generation/) beschreibt eine Schreibweise dafür. Andere Beweissysteme organisieren ihre Tabellen anders. Die entscheidende Unterscheidung zwischen dem Erzeugen und dem Kontrollieren eines ausgefüllten Rechenwegs bleibt dir erhalten.
+
+## Eine Uhr mit siebzehn Positionen
+
+Hier lohnt sich ein kurzer Umweg. In vielen dieser Systeme rechnest du in einem *endlichen Körper*. Die Bezeichnung klingt, als müsstest du jetzt ein Semester Algebra nachholen. Für das nächste Kapitel reicht eine Uhr, auf deren Zifferblatt die Zahlen null bis 16 stehen.
+
+Beginne auf 15 und gehe vier Schritte weiter. Du stehst auf zwei. Multiplizierst du fünf mit vier, landest du auf drei. Wir ziehen jeweils so oft 17 ab, bis das Ergebnis wieder auf dem Zifferblatt liegt. Eine andere Schreibweise dafür ist „modulo 17“.
+
+Bei der Division wird es kurz merkwürdig. Was ist ein Halb? Gesucht ist ein Wert, der mit zwei multipliziert eins ergibt. Neun mal zwei ist 18. Auf deiner Uhr steht dann eins. Also übernimmt die Neun hier die Rolle von ein Halb.
+
+Jetzt kannst du sogar unseren unzulässigen Warenkorb auf dieser Uhr überprüfen. Viermal neun ergibt 36, auf dem Zifferblatt zwei. Die gewichtete Summe ist 24 mal neun, also 216. Nach Abzug von zwölfmal 17 bleibt zwölf. Wieder passen beide Summen. Aber neun mal acht ergibt 72 und damit vier statt null. Die Schalterregel lehnt die Auswahl ab.
+
+Dass wir mit 17 eine Primzahl genommen haben, ist wichtig. Auf einer Uhr mit zwölf Positionen ergibt drei mal vier null, obwohl keiner der Faktoren null ist. Auf der Uhr mit 17 Positionen passiert das nicht. Deshalb dürfen wir dort das Argument mit dem verschwindenden Produkt verwenden.
+
+## Wo das Zifferblatt aufhören muss
+
+Schau noch einmal auf unsere Preise. Wenn genau zwei Positionen gewählt sind, ist die kleinste Summe acht und die größte 16. In diesem Bereich kann sich keine Summe einmal vollständig um unsere Uhr drehen. Die Preisprüfung hat damit genau die Bedeutung, die der Kassenprüfer erwartet.
+
+Bei einer größeren Rechnung ginge das nicht automatisch gut. Ein Betrag von 29 und ein Betrag von zwölf landen auf unserer Uhr auf demselben Feld. Wenn du Euro und Cent, Stückzahlen oder ein Alter abbildest, musst du deshalb den zugelassenen Bereich genau kennen und, wo nötig, ebenfalls nachweisen. Ein größerer Zahlenraum verschiebt die Grenze. Die Überlegung bleibt.
+
+Für einen Altersvergleich kannst du dir das so vorstellen. Jemand soll mindestens 18 vollendete Lebensjahre haben. Wir könnten die Differenz zu 18 als Summe der Werte 1, 2, 4, 8 und so fort mit je einem Schalter darstellen. Sieben Schalter beschreiben alle ganzen Zahlen zwischen null und 127. In einem ausreichend großen Zahlenraum, bei ebenfalls sinnvoll begrenztem Alter, ist damit eine Differenz im erlaubten Bereich nachgewiesen. Wie man das Alter zum richtigen Stichtag aus einem beglaubigten Datum bekommt, ist eine eigene Aufgabe.
+
+## Was verrät der Preis?
+
+Der Kassenprüfer ändert seine Frage. Ein zweiter Teilnehmer hat acht Euro abgerechnet. Wieder sieht man nur die vier Preise, die Anzahl zwei und die Gesamtsumme. Kannst du seine Auswahl bestimmen?
+
+Drei plus fünf. Es gibt keine zweite Möglichkeit. Der schönste Zero-Knowledge-Beweis der Welt könnte das nicht verhindern. Du hast beide Positionen aus der öffentlichen Aussage abgeleitet, bevor dir irgendjemand einen Beweis gezeigt hat.
+
+Damit können wir den Satz aus dem ersten Kapitel verschärfen. Wenn die Aussage bereits viel verrät, kann ein perfekter Schutz des Beweisvorgangs mit einem ernüchternden Ergebnis für die Privatsphäre einhergehen. Eine der wichtigsten Entscheidungen im Produktentwurf fällt deshalb beim Festlegen der öffentlichen Eingaben.
+
+## Der fehlende Beleg
+
+Wie bekämen wir nun den Einkauf selbst in die Prüfung? Der Shop könnte einen Beleg mit den ausgewählten Positionen, einer Belegnummer und dem Tarif digital signieren. Die Signatur lässt sich mit dem öffentlichen Schlüssel des Shops prüfen. Der Teilnehmer kann den Beleg und die Signatur privat in seinen Nachweis einbeziehen.
+
+Die erweiterte Prüfung verlangt, dass die Signatur zu genau den Positionen gehört, deren Preise wir addieren. Auch der verwendete Tarif muss stimmen. Den zugelassenen Schlüssel des Shops legt die Kasse fest. Wenn hier alles zusammenpasst, wissen wir, dass der Shop für diese Daten eingestanden ist. Ob tatsächlich Holz über den Tresen gereicht wurde, hat der Beweis nicht beobachtet.
+
+Die sechs Gleichungen des Warenkorbs passen noch auf eine Serviette. Eine Signaturprüfung braucht deutlich mehr Platz. Was gewinnt Mira eigentlich, wenn aus dem kleinen Beleg eine sehr große Tabelle wird und der Kassenprüfer hinterher doch jede Zeile kontrollieren müsste?
+
+# Von vier Zeilen zu einer Frage | Polynome, Commitments und Fiat–Shamir
+
+Ich könnte dir die vier Schalter aus der Abrechnung als Spalte schicken. Ich könnte sie dir auch als kleine Rechenvorschrift geben. Setze oben eine Zeilennummer ein und lies unten den Schalterwert ab. Für die Kombination Brille und Fräszeit funktioniert diese Vorschrift.
+
+~~~
+F(t) = (t − 1) · (t − 2) / 2
+~~~
+
+Wir zählen die Zeilen von null an. Setze für t zuerst null ein. Minus eins mal minus zwei ergibt zwei. Geteilt durch zwei bleibt eins. Bei eins und zwei wird jeweils einer der Faktoren null. Bei drei bekommen wir zwei mal eins geteilt durch zwei, wieder eins.
+
+Die Rechenvorschrift liest an den vier vereinbarten Stellen also exakt unsere Auswahl 1, 0, 0, 1 aus. Und jetzt kommt die Stelle, für die sich der ganze Aufwand lohnt. Du kannst diese Vorschrift auch nach *Zeile vier* fragen. Eine solche Position gab es auf dem Kassenbon nie.
+
+## Warum erfundene Zeilen helfen
+
+An der Stelle vier hat F den Wert drei. Wenn du jetzt einwendest, dass drei kein zulässiger Schalterwert ist, hast du den entscheidenden Punkt gefunden. Wir wollen nur an vier bestimmten Stellen Schalter haben. Überall sonst darf sich die Rechenvorschrift anders verhalten.
+
+Eine Rechenvorschrift aus Summen von Potenzen einer Variablen mit festen Koeffizienten heißt *Polynom*. Die höchste vorkommende Potenz mit einem Koeffizienten ungleich null bestimmt den Grad. Unsere beiden Klammern ergeben nach dem Ausmultiplizieren einen Term mit t zum Quadrat. F hat Grad zwei.
+
+Bei vier vorgegebenen Werten an vier verschiedenen Stellen kannst du immer ein Polynom vom Grad höchstens drei finden, das genau durch diese Werte geht. Diese Übersetzung heißt *Interpolation*. Für unser Beispiel reichen zufällig schon zwei als Grad. Wenn du eine allgemeine Tabelle mit vier Zeilen verarbeitest, solltest du mit drei rechnen.
+
+![Vier echte Tabellenzeilen und zwei zusätzliche Auswertungen. Die Linie zeigt die Formel über gewöhnlichen Zahlen. Im endlichen Körper rechnen wir mit einzelnen Werten und ihren Resten.](figures/zero-knowledge-proofs-poly.png)
+
+Weshalb benutzen wir überhaupt so eine umständliche Darstellung? Wenn du von einer beliebigen Liste nur eine Zeile liest, erfährst du nichts über die Einträge daneben. Bei einer Vorschrift mit begrenztem Grad hängen ihre Ausgaben eng zusammen. Für dieselben vier Eingaben kann es keine zwei verschiedenen Polynome vom Grad höchstens drei geben, die sich an allen vier Stellen einig sind. Ihre Differenz hätte sonst vier Nullstellen bei einem Grad von höchstens drei.
+
+Genau diese Begrenzung wird uns erlauben, an einer Stelle etwas über eine ganze Rechnung zu lernen.
+
+## Eine gemeinsame Bedingung für alle Schalter
+
+Erinnere dich an die Regel für einen einzelnen Schalter. Multipliziere ihn mit seinem um eins verminderten Wert. Das Ergebnis muss null sein. Wir schreiben dieselbe Regel jetzt einmal für die ganze Spalte auf.
+
+~~~
+P(t) = F(t) · (F(t) − 1)
+~~~
+
+P muss an den Stellen 0, 1, 2 und 3 jeweils null ergeben. Jetzt schreibe ich dir ein zweites Polynom auf, das genau dort seine Nullstellen hat. Du kannst an jeder Klammer ablesen, für welche Zeile sie zuständig ist.
+
+~~~
+V(t) = t · (t − 1) · (t − 2) · (t − 3)
+~~~
+
+Wenn du früher in der Schule einmal eine Nullstelle aus einem Polynom ausgeklammert hast, kennst du den nächsten Schritt. Eine Nullstelle bei zwei bedeutet, dass der Faktor t minus zwei im Polynom steckt. Bei vier verschiedenen Nullstellen können wir die vier Faktoren nacheinander herausziehen. Es bleibt ein Restfaktor Q. Die Division geht ohne Rest auf.
+
+Damit haben wir unsere Anforderung an vier Zeilen in eine einzige Behauptung über Rechenvorschriften überführt.
+
+~~~
+F(t) · (F(t) − 1) = Q(t) · V(t)
+~~~
+
+Diese Gleichheit soll für das ganze Polynom gelten. Wenn das stimmt, kannst du für t jede der vier ursprünglichen Zeilennummern einsetzen. Rechts steht dann null. Also muss links an diesen vier Stellen tatsächlich jeweils ein Schalterwert stehen.
+
+## Die Rechnung bei vier
+
+In unserem besonderen Beispiel lässt sich Q auf dem Bierdeckel bestimmen. Wenn du F ausmultiplizierst und eins abziehst, bleibt t mal (t minus drei) geteilt durch zwei. Multiplizierst du das mit F, kommen alle vier Faktoren von V zusammen. Weil du zweimal durch zwei geteilt hast, bleibt als Q die Konstante ein Viertel.
+
+Probieren wir die Gleichheit an der Stelle vier. F ergibt drei. Links steht drei mal zwei, also sechs. Rechts steht ein Viertel mal vier mal drei mal zwei mal eins. Ebenfalls sechs.
+
+![Der gleiche Vergleich auf der Uhr mit 17 Positionen. Ein Viertel entspricht 13, denn viermal 13 lässt den Rest eins. Beide Seiten der Prüfung liefern sechs.](figures/zero-knowledge-proofs-check.png)
+
+Wenn wir an einer ursprünglichen Tabellenposition geprüft hätten, wäre die rechte Seite wegen des Faktors V ohnehin null gewesen. Bei vier sehen wir zum ersten Mal, wie sich das Hilfspolynom Q an einer Stelle bewähren muss, die gar keine Eingabezeile war.
+
+Was haben wir damit für unseren Einkauf bewiesen? Bislang geht es ausschließlich um die Schalter. Wir müssten die Anzahl, die Preissumme und gegebenenfalls die Belegprüfung ebenfalls einbeziehen. Große Systeme bringen viele solcher Bedingungen zusammen. Ein einzelner geglückter Vergleich bei vier ist für sich genommen noch nicht einmal ein überzeugender Nachweis für die Schalter.
+
+## Eine einzige Stichprobe?
+
+Nenne die Differenz der beiden Seiten D. Stimmen die Rechenvorschriften überein, ist D überall null. Sind sie verschieden und hat D höchstens Grad sechs, hat es höchstens sechs verschiedene Nullstellen. Woher kommt die Sechs? Für eine beliebige Spalte mit vier Einträgen erlauben wir F Grad drei. Das Produkt zweier solcher Ausdrücke hat höchstens Grad sechs. Für Q erlauben wir in diesem Beispiel höchstens Grad zwei, für V stehen vier fest.
+
+Stell dir nun vor, beide Seiten wären festgeschrieben, bevor du eine Stelle auswählst. Du ziehst gleichverteilt eine der 17 Zahlen auf unserer Uhr. Bei zwei verschiedenen Polynomen innerhalb dieser Grenzen erwischst du mit höchstens sechs Siebzehnteln zufällig eine Stelle, an der sie sich einig sind. Für eine Demonstration geht das durch. Dem Kassenprüfer wäre das zu wenig.
+
+In einem viel größeren Körper kann dieselbe Gradgrenze im Verhältnis zur Zahl der möglichen Fragen winzig sein. Die zentrale Idee bleibt dabei überschaubar. Wer sich vorher auf zwei verschiedene Rechenvorschriften geringen Grades festlegen musste, kann ihre Übereinstimmung nur an wenigen Stellen vorführen.
+
+Das ist das Prinzip einer zufälligen Identitätsprüfung für Polynome. Die Rechnung ist bewusst auf diesen einen Schritt beschränkt. Ein vollständiges Beweissystem muss unter anderem sicherstellen, dass die festgelegten Ausdrücke die geforderten Gradgrenzen einhalten, zur öffentlichen Aufgabe gehören und die zurückgemeldeten Werte tatsächlich aus ihnen stammen.
+
+## Wie man einen Wert öffnet, ohne die ganze Tabelle zu schicken
+
+Auf unserem ersten Tisch lag ein Umschlag pro Kurs. Jetzt hätten wir gern etwas Bequemeres. Ich lege mich auf eine ganze Rechenvorschrift fest. Du nennst mir eine Stelle r. Ich liefere den Wert an dieser Stelle und einen Nachweis, dass er zur zuvor festgelegten Vorschrift passt. Du kannst die Öffnung prüfen, ohne jeden Koeffizienten einzeln zu lesen.
+
+Das ist die Aufgabe eines *Polynomial Commitment*. Wie groß die Festlegung, die Öffnung und der Prüfaufwand ausfallen, hängt vom jeweiligen Verfahren ab. Die [Darstellung von Justin Thaler](https://people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf) ordnet solche Bausteine in größere Beweissysteme ein.
+
+Hier lauert eine feine Verwechslung. Wir haben bisher erklärt, wie man viel Arbeit kompakt kontrollieren kann. Haben wir eigentlich schon etwas für den Schutz der Einkaufsliste getan?
+
+Für die zweite erlaubte Auswahl, Holz und Farbe, passt als Spaltenpolynom eins minus F. Bei vier ergibt es minus zwei, auf der Uhr also 15. Die erste Auswahl ergab drei. Wenn ich dir diesen einen Wert im Klartext schicke, weißt du sofort, welche der beiden Möglichkeiten es war.
+
+## Was jetzt noch verborgen werden muss
+
+Ein eleganter erster Gedanke ist, die Rechenvorschrift außerhalb der vier Zeilen zufällig zu verändern. Dazu kannst du ein Vielfaches von V addieren. An den vier ursprünglichen Positionen steht in V immer null. Dort ändert sich kein einziger Schalter. Bei vier dagegen hat die Ergänzung eine Wirkung.
+
+~~~
+F_neu(t) = F(t) + Zufallswert · V(t)
+~~~
+
+Ist der Zufallswert auf der 17er-Uhr gleichverteilt, kann die neue Antwort bei vier jeden der 17 Werte mit derselben Wahrscheinlichkeit annehmen. V hat dort den Wert sieben auf der Uhr. Multiplizieren mit sieben mischt die 17 möglichen Werte um, ohne einen zu verlieren. Die anschließende Addition von drei verschiebt sie nur.
+
+Das ist ein anschauliches Beispiel für *Blinding*, das Verbergen durch Zufall. Die eine Antwort ist jetzt verdeckt. Für mehrere Abfragen und weitere zusammenhängende Werte reicht diese einzelne Überlegung nicht. Außerdem hat die zusätzliche Klammer den Grad verändert. Du darfst die alte Sechs-Siebzehntel-Rechnung nicht einfach übernehmen. In einem richtigen System werden die Zufallsanteile, die erlaubten Grade und alle sichtbaren Antworten gemeinsam entworfen und analysiert.
+
+## Wie die Frage in die Datei kommt
+
+Wir schulden Mira noch eine Erklärung. Wer hat die zufällige Stelle ausgewählt, als ihr Server schlief?
+
+Bei geeigneten interaktiven Protokollen besteht die nächste Nachricht des Prüfers nur aus öffentlich nachvollziehbar verwendetem Zufall. Der Prover kann für solche Verfahren unter passenden Voraussetzungen eine kryptografische Hashfunktion einsetzen. Diese berechnet aus dem festgelegten bisherigen Gespräch eine für beide Seiten reproduzierbare Zeichenfolge. Daraus wird nach der Vorschrift des Protokolls die nächste Frage abgeleitet.
+
+![Beim interaktiven Verfahren kommt die Herausforderung von der Gegenseite. Bei der Fiat–Shamir-Variante leiten beide Programme sie aus demselben bisherigen Gespräch ab.](figures/zero-knowledge-proofs-transcript.png)
+
+Die Reihenfolge bleibt wichtig. Zuerst entstehen die Festlegungen. Das Verfahren legt genau fest, wie die Aussage, der Protokollkontext und die bisherigen Nachrichten in die Berechnung eingehen. Daraus folgt die Frage. Der Prover berechnet seine Antwort. Später rekonstruiert der Verifier die Frage aus denselben Daten und prüft die Antwort.
+
+Dieses Vorgehen heißt *Fiat–Shamir-Transformation*. Dass ein Hashwert reproduzierbar ist, erklärt die Mechanik. Warum das Ergebnis für ein bestimmtes Protokoll sicher ist, braucht ein eigenes Argument. Häufig wird die Hashfunktion dafür als idealisierte öffentliche Zufallsfunktion modelliert, als *Random Oracle*. Der [technische Entwurf zur Transformation](https://www.ietf.org/ietf-ftp/internet-drafts/draft-irtf-cfrg-fiat-shamir-04.html) beschreibt die Rolle des bisherigen Gesprächs. Es gibt auch andere Wege zu nichtinteraktiven Beweisen.
+
+## Und der Simulator?
+
+Beim Feierabendbier zieht Mira den Zettel aus dem dritten Kapitel aus der Tasche. „Wenn ich jetzt eine Datei prüfen kann, könnte doch der Simulator genau so eine Datei schreiben.“
+
+Im Papierbeispiel durfte der Simulator seine Frage vor den Karten kennen. Bei nichtinteraktiven Verfahren wird präzise beschrieben, in welcher Umgebung die Vergleichswelt entsteht. Je nach Verfahren kann der Simulator etwa passende öffentliche Parameter zusammen mit einer privaten Simulationshilfe erzeugen oder im Modell mit der idealisierten Zufallsfunktion arbeiten. Für einen normalen Teilnehmer an einer laufenden Prüfung stehen diese Möglichkeiten nicht zur Verfügung.
+
+Verglichen wird, was ein Beobachter in beiden Welten zu sehen bekommt. Der Simulator muss dafür keinen öffentlich zugänglichen Dienst bereitstellen, der in der wirklichen Welt beliebige Nachweise ausgibt. Die Geheimhaltung einer echten Aussage und die Verlässlichkeit der Prüfung einer falschen Aussage bleiben zwei verschiedene Anforderungen.
+
+Jetzt liegt tatsächlich eine prüfbare Nachricht auf Miras Server. Warum das Angebot des einen Dienstleisters von einem SNARK spricht, das des anderen von einem STARK und der dritte einfach ein Programm ausführen möchte, können wir endlich sinnvoll auseinandernehmen.
+
+# Was steht auf dem Angebot? | SNARKs, STARKs und bewiesene Programme
+
+Der erste Anbieter schickt Mira einen Beweis als Anhang. Die Datei ist so klein, dass sie in der Vorschau ihrer Mail fast untergeht. Der zweite schickt ihr einen Link zu einem Vortrag über transparente Verfahren. Der dritte möchte wissen, ob ihr Entwicklerteam Rust schreibt.
+
+Alle drei haben offenbar dieselbe Ausschreibung gelesen. Sie beantworten nur verschiedene Fragen.
+
+## Ein Wort aus fünf Versprechen
+
+Beginnen wir mit der längsten Variante. *zk-SNARK* steht für *zero-knowledge Succinct Non-interactive Argument of Knowledge*. Du kennst die Idee hinter jedem dieser Wörter bis auf ein paar Feinheiten. Die haben es in sich.
+
+*Succinct* bedeutet knapp. Stell dir vor, du hast mit einer Million Buchungszeilen den Jahresabschluss des Vereins berechnet. Wenn eine zweite Person alle Zeilen noch einmal von vorne durchgehen muss, um dein Ergebnis zu kontrollieren, habt ihr wenig Rechenarbeit gespart. Ein knappes Beweissystem möchte die Größe des Nachweises und den Prüfaufwand im Verhältnis zur ursprünglichen Berechnung klein halten.
+
+Wenn deine öffentliche Ausgabe selbst eine Million Einzelposten enthält, muss der Empfänger sie immer noch verarbeiten. Allein deshalb ist die Frage nach der Anzahl öffentlicher Eingaben bei einer Laufzeitangabe interessant. Der Anbieter könnte eine einzige Prüfsumme über alle Posten gemessen haben. Du möchtest vielleicht jeden einzelnen Betrag sehen.
+
+*Non-interactive* bedeutet, dass ein fertiger Nachweis genügt. Mira muss während der Beweiserzeugung keine Fragen hin und her schicken. Sie und das Mitglied müssen sich trotzdem vorher über die Regeln, die Parameter und die zu prüfende Instanz verständigen. Wenn die App erst den neuesten Stand der Mitgliederliste abholt, ist das kein Widerspruch.
+
+## Warum da „Argument“ steht
+
+Bei unseren Papierumschlägen hatten wir vorausgesetzt, dass niemand den Inhalt nachträglich ändern kann. Auf dem Computer muss man genau festlegen, gegen wen eine Garantie gilt.
+
+In der theoretischen Unterscheidung muss ein *Proof* auch gegenüber einer beweisenden Seite mit unbegrenzter Rechenleistung sound sein. Bei einem *Argument* betrachtet man rechnerisch beschränkte Teilnehmer, typischerweise effiziente Algorithmen. In der Praxis wird für beides oft das Wort Beweis verwendet. Die [ZKProof Community Reference](https://docs.zkproof.org/reference.pdf) trennt diese Begriffe ausdrücklich.
+
+*Of Knowledge* führt uns zurück zum Sudoku aus dem ersten Kapitel. Wenn du mich zuverlässig überzeugen kannst, in welchem Sinn kennst du dann eine Lösung?
+
+Kryptografen können schlecht in das Bewusstsein eines Menschen schauen. Sie formulieren stattdessen eine Anforderung an das Programm, das den Beweis liefert. Vereinfacht gesagt muss es für einen hinreichend erfolgreichen Prover ein theoretisches Verfahren geben, das unter den im Sicherheitsmodell erlaubten Bedingungen aus dem Zugang zu diesem Prover einen passenden Witness gewinnen könnte. Ein solches Verfahren heißt *Extractor*.
+
+Du und ich bekommen damit keinen Knopf, der aus einem empfangenen Beweis den Namen des Mitglieds herausholt. Der gewöhnliche Prüfer hat die vereinbarte Nachricht. Das Gedankenexperiment über den Prover arbeitet mit einem anderen Zugang. Man präzisiert damit, was es bei einem Programm bedeuten soll, über einen Witness zu verfügen.
+
+![Drei Aufgaben in drei verschiedenen Situationen. Nur die obere Zeile ist eine normale Prüfung im Betrieb. Die anderen beiden gehören zur Begründung der Sicherheit.](figures/zero-knowledge-proofs-roles.png)
+
+Jetzt kannst du auch das kleine „zk“ vor dem großen Kürzel würdigen. Ein sehr kurzer, schnell prüfbarer Nachweis über die Kenntnis einer Lösung könnte durchaus etwas über sie verraten. Die Zusage zur Geheimhaltung steht eigens davor.
+
+## Die Kiste, die vor der ersten Rechnung ankommt
+
+Im Angebot steht neben der eigentlichen Software eine Position für das *Setup*. Mira fragt, ob damit das Einrichten ihres Servers gemeint ist. In diesem Zusammenhang geht es um Materialien, auf die sich Erzeuger und Prüfer vor der ersten Verwendung einigen.
+
+Stell es dir als zwei Arbeitsunterlagen vor. Das Gerät des Mitglieds bekommt Material zum Erzeugen des Beweises, den *Proving Key*. Der Server bekommt Material zum Prüfen, den *Verification Key*. Welche Unterlagen getrennt vorliegen und wie groß sie sind, hängt vom System ab. Beide können in üblichen Konstruktionen öffentlich verteilt werden. Der Proving Key ist also etwas anderes als der private Mitgliedsschlüssel, den du für dich behältst.
+
+Entscheidend ist, für welche Regel das Prüfmaterial gilt. Morgen ändert der Verein seine Satzung. Zwei Jugendgruppen dürfen mitstimmen. Muss jetzt jemand neues Material herstellen?
+
+Wenn die Satzung nur beeinflusst, welche Mitglieder auf der freigegebenen Liste stehen, kann die Berechnung dieselbe bleiben. Der Server erwartet eine neue öffentliche Listenkennung. Ändert sich dagegen die Rechenvorschrift, etwa weil künftig zwei getrennte Berechtigungen gemeinsam nachgewiesen werden müssen, kann eine neue Vorbereitung nötig sein. Diese Unterscheidung zwischen Daten und Programm kann einen erheblichen Teil der späteren Betriebskosten erklären.
+
+## Drei Namen, drei Entwurfsentscheidungen
+
+Bei *Groth16*, benannt nach Jens Groth und dem Jahr 2016, besteht der eigentliche Nachweis aus drei mathematischen Gruppenelementen. Du musst mit diesen Objekten nicht rechnen können, um die Konsequenz zu verstehen. Der Beweis hat eine feste, sehr kompakte Struktur. Die öffentlichen Eingaben kommen dazu. In einem verbreiteten Aufbau gehört eine auf die konkrete Schaltung zugeschnittene Vorbereitungsphase zum Verfahren.
+
+Ein *Trusted Setup* verlangt, dass bei der Erzeugung bestimmter öffentlicher Parameter besondere Bedingungen erfüllt wurden. Dazu kann gehören, dass vertrauliche Zwischenwerte aus der Erzeugung niemandem erhalten bleiben. Bei geeigneten Mehrparteienverfahren verteilt man diese Aufgabe auf mehrere Beteiligte. Unter den Bedingungen des jeweiligen Verfahrens kann bereits ein korrekt geleisteter und verworfener geheimer Beitrag genügen. Welche Annahmen genau gelten, gehört in die Bewertung des konkreten Systems.
+
+Die ursprüngliche Konstruktion von *PLONK* arbeitet mit wiederverwendbaren, aktualisierbaren öffentlichen Parametern bis zu einer bestimmten Größe. Das ist attraktiv, wenn du viele Programme oder häufige Regeländerungen hast. Aus diesem gemeinsamen Material können weiterhin schaltungsspezifische Daten entstehen. „Universell“ bedeutet hier, dass die grundlegende Vorbereitung für viele passende Schaltungen reicht. Varianten, die heute einen ähnlichen Namen tragen, können andere Bausteine verwenden.
+
+Bei einem *STARK* steht das T für *Transparent*. Im Mittelpunkt steht eine Konstruktion, die ohne die beschriebene geheime Vorbereitung auskommt. Ein verbreitetes Bild ist eine lange Tabelle mit den Zuständen einer Berechnung. Die Prüfregeln erklären, wie aus einer gültigen Zeile die nächste entstehen darf. Dazu kommen Bedingungen für Anfang und Ende und Verfahren, mit denen sich die Konsistenz der Rechnung kompakt testen lässt.
+
+![Oben ist ein Teil der Vorbereitung an die Schaltung gebunden. In der Mitte bedienen gemeinsame Parameter mehrere Schaltungen im vorgesehenen Größenbereich. Unten entfällt eine geheime Vorbereitungszeremonie.](figures/zero-knowledge-proofs-setup.png)
+
+Mit „transparent“ ist die Art der Vorbereitung gemeint. Du kannst einen transparenten Nachweis mit einem privaten Witness haben. Und du kannst mit einem sehr kurzen Beweis öffentliche Transaktionen kontrollieren. Die Fragen nach Vorbereitung, Kürze und Geheimhaltung sind verschiedene Achsen. SNARK und STARK bilden auch keine trennscharfen Gegensätze für jede denkbare Konstruktion.
+
+Wenn du die Originale kennenlernen willst, findest du im Quellenverzeichnis die Arbeiten zu Groth16, PLONK und STARKs. Für einen ersten Blick in die Praxis zeigt die [Dokumentation von snarkjs](https://github.com/iden3/snarkjs), an welcher Stelle sich die Arbeitsschritte für unterschiedliche Verfahren trennen.
+
+## Warum der dritte Anbieter nach Rust fragt
+
+Stell dir vor, du hast deine gesamte Abrechnung bereits in einem normalen Programm formuliert. Du möchtest ungern jede Schleife ein zweites Mal als Gleichung entwerfen.
+
+Eine *zkVM* ist eine virtuelle Maschine, für deren Ausführung sich ein Beweis erzeugen lässt. Du schreibst ein Programm für die unterstützte Umgebung. Unter der Oberfläche gibt es Regeln für die Befehle der Maschine, die Register und den Speicher. Die Frage lautet dann, ob genau dieses Programm mit zulässigen Eingaben genau die behauptete Ausgabe erzeugt hat.
+
+Ein konkretes Beispiel liefert RISC Zero. In der [Dokumentation zu Receipts](https://dev.risczero.com/api/3.0/zkvm/receipts) begegnen dir drei Begriffe. Die *Image ID* identifiziert das erwartete Programm. Das *Journal* enthält die veröffentlichten Ausgaben. Das *Seal* liefert den kryptografischen Nachweis. Die Namen gehören zu diesem Produkt. Die Unterscheidung ist viel allgemeiner brauchbar.
+
+Für unsere Abrechnung würde ich im Journal zuerst nachsehen, was der Entwickler dort hineingeschrieben hat. Stehen dort zwölf Euro, der verwendete Tarif und das Ergebnis der Belegprüfung? Oder hat er zur Fehlersuche noch die vier Schalter angehängt? Eine virtuelle Maschine kann die korrekte Ausführung auch dann beweisen, wenn dein Programm voller Überzeugung etwas veröffentlicht, das du lieber verschwiegen hättest.
+
+Wenn du nur einen unveränderlichen kleinen Vergleich brauchst, kann eine spezialisierte Schaltung wirtschaftlich sinnvoll sein. Bei einer umfangreichen Fachlogik kann die Möglichkeit, Werkzeuge, Tests und vertraute Programmstrukturen zu verwenden, stärker wiegen. Welche Variante auf dem Gerät deiner Nutzer schnell genug ist, findest du mit der tatsächlichen Aufgabe heraus.
+
+## Miras Gegenangebot
+
+Mira schickt allen drei Anbietern denselben Testfall. Ein Mitglied mit einem gewöhnlichen Telefon öffnet die App zum ersten Mal über eine langsame Verbindung. Gemessen wird ab dem Tippen auf „Abstimmen“ bis zur bestätigten Annahme. Der zweite Versuch findet mit bereits geladenem Material statt.
+
+Sie bittet um getrennte Angaben für Download, Speicherbedarf, lokale Berechnung, Größe der Nachricht und Prüfung am Server. Und sie möchte auf einem Blatt sehen, welches Gerät zu welchem Zeitpunkt die privaten Eingaben besitzt. Ein Dienstleister, der alle geheimen Daten bei sich verarbeitet und anschließend einen makellosen Beweis an Mira schickt, kann den Prüfer hervorragend vom Geheimnis fernhalten. Er selbst hat es dann längst gesehen.
+
+Ausgerechnet der kleinste Anhang hat Mira also zur wichtigsten Frage des Architekturgesprächs geführt. Wo genau soll das Geheimnis bleiben?
+
+# Eine Stimme pro Mitglied | Wie ein anonymer Nachweis im Dienst ankommt
+
+Am Montagmittag hast du Zugriff auf die vollständigen Nachrichten. Mira möchte sofort wissen, welche Felder sie vergleichen soll. Du schlägst ihr einen Umweg vor. Ihr legt ein neues Testmitglied an und schickt dessen Entscheidung zweimal durch das System.
+
+Das Telefon erzeugt beide Male einen gültigen Nachweis. Die beiden Beweisdateien unterscheiden sich. Die Entscheidung ist dieselbe. Das Gerät ist dasselbe. Die Mitgliedschaft ist dieselbe. Zum ersten Mal habt ihr beobachtet, wie die Ausdrucke vom Montag entstehen könnten, ohne dass zwei Menschen beteiligt waren.
+
+Wiederhole den Versuch mit einem zweiten Gerät und einer anderen Testmitgliedschaft. Auch diesmal sind die Dateien verschieden. Damit scheidet ihr Unterschied als Kriterium aus. Wir haben gelernt, wo wir nicht weiter suchen müssen.
+
+## Was bei der Anmeldung passiert
+
+Bei der Aufnahme in den Verein prüft Mira die Identität eines neuen Mitglieds. Das Telefon erzeugt ein privates Geheimnis. Aus diesem Geheimnis lässt sich ein öffentlicher Wert ableiten. Den trägt Mira nach erfolgreicher Aufnahme in die Mitgliederliste ein. Wir nennen ihn eine Mitgliedskennung. Bei einem zweiten Aufnahmeantrag derselben Person muss der Verein selbst entscheiden, ob er einen zusätzlichen Eintrag zulässt.
+
+Mira kann durchaus wissen, welche Kennung sie gerade wem zugeordnet hat. Beim späteren Abstimmen soll sie nicht erkennen können, *welche* dieser Kennungen für die Nachricht verwendet wurde. Dafür muss die App zeigen, dass sie zu irgendeiner passenden Kennung das Geheimnis besitzt, ohne der empfangenden Seite genau diese Kennung zu schicken.
+
+Der Entwurf lehnt sich an [Semaphore V4](https://docs.semaphore.pse.dev/technical-reference/circuits) an. Semaphore unterstützt anonyme Nachrichten aus einer Gruppe. Wir benutzen die Idee zur Erklärung eines fiktiven Vereinsdienstes. Die Regeln für Aufnahme, Stichtag, Speicherung und Auszählung legen wir selbst fest.
+
+## Ein einziger Wert für die ganze Liste
+
+Wir könnten alle 312 Kennungen als öffentliche Eingabe in den Beweis aufnehmen. Nun wächst der Verein, schließt sich mit anderen Werkstätten zusammen und hat irgendwann Zehntausende Einträge. Wie kannst du eine bestimmte Fassung der Liste mit einem kurzen Wert bezeichnen?
+
+Nimm zunächst acht Karteikarten. Unten steht auf jeder eine öffentliche Mitgliedskennung. Bilde aus den ersten beiden gemeinsam einen kurzen digitalen Fingerabdruck. Dasselbe machst du mit Nummer drei und vier, fünf und sechs, sieben und acht. Jetzt liegen vor dir vier Fingerabdrücke. Wieder fasse je zwei zusammen. Dann die letzten beiden.
+
+![Die acht Blätter gehören zu einer kleinen Beispielliste. Für Blatt C genügen als Ergänzung D, die Zusammenfassung von A und B und die der rechten Hälfte. Die Reihenfolge links und rechts bleibt erhalten.](figures/zero-knowledge-proofs-tree.png)
+
+Ganz oben steht ein einziger Wert, die *Wurzel*, auf Englisch *Root*. Wenn die Partner in einem Paar ihre Plätze vertauschen, gehen die Eingaben in anderer Reihenfolge in den Fingerabdruck ein. Wir benutzen dafür eine fest vereinbarte Hashfunktion und eine eindeutige Darstellung der Daten. Die genaue Konstruktion gibt auch vor, wie Blätter und innere Knoten behandelt werden.
+
+Diese Struktur heißt *Merkle-Baum*. In der Anwendung benutzen wir die Wurzel als verbindliche Kurzbezeichnung für eine bestimmte Liste. Damit ist noch nichts darüber gesagt, wer die Liste freigeben durfte. Mira könnte auch eine Wurzel für die acht Figuren meiner letzten Urlaubsfotos erzeugen. Das Ergebnis wäre genauso lang.
+
+## Warum ausgerechnet die Geschwister helfen
+
+Du hast die Karte C in der Hand. Um den nächsten Wert darüber zu berechnen, brauchst du D. Für die nächste Stufe brauchst du bereits keine einzelnen Karten mehr. Der gemeinsame Wert von A und B genügt. Ganz oben fehlt dir nur noch der Wert, der die vier Karten der rechten Hälfte zusammenfasst.
+
+Mit diesen drei Ergänzungen und der Information, auf welcher Seite jeweils dein eigener Wert steht, kannst du die Wurzel nachrechnen. Die Ergänzungen bilden deinen *Merkle-Pfad*. Bei einer vollen, ausgewogenen Liste mit 1.024 Blättern wären das zehn Stufen. Verdopple die Liste auf 2.048 und es kommt genau eine hinzu.
+
+Bei einem gewöhnlichen Mitgliedschaftsnachweis zeigst du mir dein Blatt und den Pfad. Dann kann ich die Rechnung selbst ausführen. Für unsere Abstimmung wäre das ziemlich ungeschickt. Ich müsste nur eine Tabelle mit der Zuordnung zu den Mitgliedern danebenlegen.
+
+Also wandert die Pfadprüfung in die private Berechnung. Die öffentliche Eingabe ist die freigegebene Wurzel. Das Telefon zeigt, dass es aus seinem Geheimnis eine Kennung erzeugen und mit einem passenden Pfad genau diese Wurzel erreichen kann. Kennung, Pfad und Position bleiben innerhalb des Witness.
+
+Der Pfad muss vorher auf das Telefon gelangen. Wenn der Server erst fünf Sekunden vor der Stimmabgabe eine Anfrage mit deiner genauen Blattnummer erhält, habt ihr außerhalb des Beweises eine ziemlich informative Spur gelegt. Bei 312 Mitgliedern könnte die App beispielsweise die gesamte Liste der öffentlichen Kennungen vorab laden und den Pfad lokal berechnen. Ob der Verein diese Liste verteilen soll, ist eine gesonderte Datenschutzentscheidung.
+
+## Ein absichtlich wiedererkennbares Detail
+
+Bis hierhin kannst du jeden Tag neu beweisen, dass du zum Verein gehörst. Das wäre für die Tür zur Werkstatt großartig. Für Miras Abstimmung fehlt der Haken auf der Mitgliederliste.
+
+Stell dir eine kleine Stempelmaschine auf deinem Telefon vor. Sie hat zwei Eingänge. In den ersten kommt dein Mitgliedsgeheimnis. In den zweiten kommt eine öffentliche Bezeichnung für den Anlass. In unserem Beispiel heißt der Anlass „Werkstatt · Öffnungstag · Winter“. Die Maschine liefert eine Kennmarke.
+
+Für dasselbe Geheimnis und denselben Anlass entsteht immer dieselbe Marke. Die genaue Entscheidung fließt nicht in diese Berechnung ein. Für einen anderen Anlass soll eine Marke entstehen, die sich für Außenstehende nicht ohne Weiteres mit der ersten verbinden lässt. Die Fähigkeit, zwei Einreichungen einander zuzuordnen, soll genau dort bestehen, wo wir sie brauchen.
+
+Diese öffentliche Marke heißt *Nullifier*. Die Bezeichnung des Anlasses heißt *Scope*. Das Wort klingt technischer, als die zugrunde liegende Entscheidung ist. Wo genau willst du „nur einmal“ sagen?
+
+![Die verkürzten Marken sind erfundene Etiketten. Innerhalb einer Abstimmung wiederholt sich die Marke für denselben Zugang auch bei geänderter Wahl. Der zweite Anlass bekommt einen eigenen Wert.](figures/zero-knowledge-proofs-marks.png)
+
+Wenn Samstag und Sonntag zwei verschiedene Scopes hätten, könnte dieselbe Mitgliedschaft je eine Stimme für beide Möglichkeiten abgeben. Würdest du dagegen jedes Jahr wieder denselben Scope benutzen und alle alten Marken behalten, könnte jemand, der im letzten Winter abgestimmt hat, diesmal schon beim ersten Versuch abgewiesen werden.
+
+Eine gute Bezeichnung enthält den Verein, die konkrete Abstimmung und die Runde. Die Optionen gehören bei unserer Regel in die Nachricht. Die [Erläuterung von Semaphore zu Scope und Nullifier](https://docs.semaphore.pse.dev/faq) ist hier besonders lesenswert.
+
+## Was in einem einzigen Beweis zusammenkommen muss
+
+Das Telefon könnte dir die Mitgliedschaft zeigen und daneben eine erfundene Marke in ein Textfeld schreiben. Du könntest beides speichern. Bei der nächsten Abstimmung mit derselben Mitgliedschaft gäbe es dann eine frische Marke und keinen erkennbaren Zusammenhang.
+
+Der Beweis muss deshalb bestätigen, dass für den Weg zur Wurzel und die Berechnung der Marke *dasselbe* Geheimnis verwendet wurde. Erinnerst du dich an die vier Schalter, die gleichzeitig in die Preisprüfung und die Zählung flossen? Dieselbe Idee verbindet jetzt zwei Teile der Anwendung, die zunächst völlig unabhängig aussahen.
+
+Außerdem soll der Beweis an die konkrete Nachricht gebunden sein. Der Server erwartet eine eindeutig codierte gültige Option. In einem vereinfachten Schnittstellenentwurf sieht die Aufteilung so aus.
+
+~~~
+Öffentlich      Listenwurzel, Abstimmung, Wahl, Marke
+Privat          Geheimnis, Pfad mit Richtungen
+Nachweis        Beweis für genau dieses öffentliche Tupel
+~~~
+
+Die Wahl ist öffentlich im Sinn dieser Prüfung. Der empfangende Dienst kennt sie. Wir wollen die Verbindung zur Person verbergen. Hätte Mira versprochen, dass vor Schließung der Urne niemand die Zwischenergebnisse sehen kann, fehlte uns ein ganzes Stück des Verfahrens.
+
+Für die Buchstabenfreunde lässt sich die zentrale Aussage jetzt in einem einzigen Satz lesen. Ich kenne ein Geheimnis und einen Pfad, mit denen ich in der angegebenen Liste enthalten bin und für diese Abstimmung die angegebene Marke erhalte, und mein Nachweis ist an diese Nachricht gebunden.
+
+## Wer bestimmt die Wurzel?
+
+Am Samstag tritt ein Mitglied aus. Die aktuelle Liste bekommt einen neuen Wert. Das Mitglied hat zu Hause noch eine alte Kopie seiner Daten. Für den alten Listenzustand kann der Nachweis vollkommen korrekt sein. Soll der Server ihn annehmen?
+
+Der Verein hatte in seiner Einladung festgelegt, dass die Mitgliedschaft am Freitagabend zählt. Dann ist gerade die alte, zum Stichtag freigegebene Wurzel richtig. Bei einer Türsteuerung, die einen Entzug des Zugangs sofort berücksichtigen muss, wäre dieselbe Regel womöglich unvertretbar.
+
+Eine allgemeine Prüffunktion kann feststellen, dass ein Beweis zu *der mitgelieferten Wurzel* passt. Welche Wurzel für diesen Anlass gilt, muss der Dienst selbst wissen. Im Labor werden wir später einmal die Listenfassung wechseln und die Wirkung dieser Trennung ansehen.
+
+## Die zwei Zeilen aus dem Eingang
+
+Jetzt dreht Mira die beiden Ausdrucke um. Auf den Rückseiten stehen die Werte, die die erste Ansicht unterschlagen hatte.
+
+![Zwei unterschiedliche Beweise für dieselbe erlaubte Nachricht mit derselben Marke. Die Kurzformen dienen nur der Illustration. In der Anwendung werden die vollständigen Werte verglichen.](figures/zero-knowledge-proofs-ledger.png)
+
+Beide Beweise passen zur freigegebenen Liste W7 und zum richtigen Anlass. Beide nennen die Marke K4F. Wir haben die Codes für das Buch stark verkürzt. Im Modell dürfen wir davon ausgehen, dass eine zufällige Übereinstimmung verschiedener gültiger Marken praktisch vernachlässigbar ist.
+
+Du kannst Mira jetzt sagen, dass die beiden Nachrichten höchstens einmal zählen dürfen. Du kannst ihr nicht sagen, ob jemand zweimal geklickt, sein Mobiltelefon verliehen oder nach einem Verbindungsabbruch erneut gesendet hat. Für die Entscheidung über die Anzahl ist das auch gar nicht nötig.
+
+„Dann haben wir also schon eine Stimme zu viel gezählt?“
+
+Auf beiden Ausdrucken steht oben *Eingang*. Ihr habt das Journal der Prüfungen angesehen. Es ist an der Zeit, zusammen nachzuschauen, was die Anwendung nach einem gültigen Nachweis eigentlich tut.
+
+# Wo dir die Idee wieder begegnet | Digitale Ausweise, Zahlungen und Rollups
+
+Während der Datenbankexport läuft, liest du die letzte Nachricht aus dem Vereinschat. Die Werkstatt möchte am Abend eine Veranstaltung nur für Erwachsene anbieten. Jemand fragt, ob ihr dafür „einfach dasselbe Zero Knowledge“ nehmen könnt.
+
+Halte einen Moment inne. Für die Abstimmung hatten wir viel Aufwand getrieben, damit ein bestimmtes Detail bei jeder erneuten Einreichung gleich aussieht. Möchtest du wirklich, dass die Veranstalter am Einlass wiedererkennen, wer vor zwei Wochen schon da war?
+
+Die richtige Antwort hängt davon ab, wofür du den Nachweis brauchst. Beim Vergleichen verschiedener Anwendungen helfen uns drei Fragen. Was darf der Empfänger erfahren? Was darf er bei einer späteren Begegnung wiedererkennen? Und wer steht für die Ausgangsdaten ein?
+
+## Am Eingang reicht ein Bit
+
+Ein Türsteher will wissen, ob du das geforderte Mindestalter erreicht hast. Du zeigst ihm deinen Ausweis. Für eine einzige Entscheidung bekommt er einen bemerkenswert interessanten Datensatz zu sehen, der je nach Dokument deinen Namen, ein Bild, das Geburtsdatum und vielleicht sogar deine Anschrift enthält.
+
+Die einfachste digitale Verbesserung wäre eine Bescheinigung, auf der nur „Altersgrenze erreicht“ steht. Eine anerkannte Stelle hat das Ergebnis bereits aus dem Geburtsdatum ermittelt und unterschrieben. Wenn der Einlass genau dieses Ergebnis braucht und die übrigen Bedingungen stimmen, kann das reichen.
+
+Nun stell dir eine digitale Bescheinigung mit mehreren bestätigten Eigenschaften vor. Bei der Anmeldung im Verein zeigst du deinen Namen und die Mitgliedskategorie. Beim Einlass am Abend zeigst du ausschließlich die bestätigte Eigenschaft „über der Altersgrenze“. Das gezielte Offenlegen ausgewählter Einträge nennt man *Selective Disclosure*.
+
+Manche Verfahren stellen dafür aus einer signierten Bescheinigung einen neuen Nachweis über die freigegebenen Eigenschaften her. Die [BBS-Spezifikation des W3C](https://www.w3.org/TR/vc-di-bbs/) beschreibt, wie solche abgeleiteten Nachweise unter den vorgesehenen Bedingungen kryptografisch unverknüpfbar sein können. Wer allerdings bei jeder Vorlage seine E-Mail-Adresse mitliefert, ist für die Gegenseite leicht wiederzuerkennen.
+
+## Eine Frage, die im Dokument gar nicht steht
+
+Wechseln wir die Voraussetzung. Auf deinem digitalen Ausweis ist nur das Geburtsdatum bestätigt. Der Veranstalter fragt, ob du am Tag der Veranstaltung schon 18 warst. Diese Antwort gibt es auf dem Ausweis nicht als eigenes Feld. Du musst etwas *aus* dem bestätigten Datum berechnen.
+
+Angenommen, die Veranstaltung findet am 12. Oktober 2026 statt. Nach unserer vereinfachten Geburtstagsregel erfüllt ein Geburtsdatum bis einschließlich 12. Oktober 2008 die Bedingung. Wer am 13. Oktober 2008 geboren wurde, erfüllt sie an diesem Abend noch nicht. Die Differenz der Jahreszahlen beträgt in beiden Fällen 18.
+
+![Drei Arten der Vorlage. In der Mitte ist das Ergebnis bereits Teil der Bescheinigung. Rechts leitet das Gerät die Antwort aus einem bestätigten Datum und dem vereinbarten Stichtag ab.](figures/zero-knowledge-proofs-age.png)
+
+Ein geeigneter Nachweis kann die Prüfung der Bescheinigung und diesen Vergleich zusammenfassen. Die ausstellende Stelle muss akzeptiert sein. Der Stichtag muss zur Veranstaltung gehören. Die Anwendung muss auch festlegen, wie sie mit abgelaufenen oder zurückgezogenen Bescheinigungen umgeht. Für eine echte Altersprüfung kommen die konkreten Regeln des Einsatzorts hinzu. Unser Datum ist eine Rechenaufgabe.
+
+Das reine Offenlegen ausgewählter signierter Felder erledigt einen frei gewählten Datumsvergleich nicht von selbst. Umgekehrt lohnt es sich kaum, eine umfangreiche Rechenumgebung auf das Telefon zu bringen, wenn eine geeignete bestätigte Ja-Nein-Eigenschaft längst vorliegt.
+
+## Der Ausweis, den ich dir geliehen habe
+
+Was, wenn du das Telefon eines älteren Freundes an den Leser hältst? Auf dem Gerät liegen alle nötigen Daten. Der Altersvergleich stimmt. Der Beweis kann tadellos sein.
+
+Drei Aussagen rücken plötzlich weit auseinander. Eine ausstellende Stelle hat ein Geburtsdatum bestätigt. Ein Gerät verfügt über das zugehörige Geheimnis. Der Mensch, der vor dem Eingang steht, gehört zu genau diesem Datum.
+
+Einen Nachweis an einen Schlüssel zu binden, kann den Besitz dieses Schlüssels relevant machen. Wie das Gerät seinen Benutzer erkennt, unter welchen Umständen ein Schlüssel weitergegeben werden kann und welcher Abgleich vor Ort angemessen wäre, gehört zu einem größeren System. Diese Trennung wird uns bei der letzten Frage an Mira wieder begegnen.
+
+## Geld, dessen Betrag du nicht siehst
+
+Wechsle den Schauplatz. Eine Gruppe von Rechnern führt ein gemeinsames Kassenbuch. Die Rechner sollen prüfen können, dass du nur Geld ausgibst, über das du verfügen darfst, und dass du dabei keine neuen Werte erfindest. Den einzelnen Betrag möchtest du ihnen nicht verraten.
+
+Nimm im vereinfachten Modell zwei private Guthabenzettel über sieben und fünf Einheiten. Du gibst neun weiter, behältst zwei als Wechselgeld und zahlst eine Einheit Gebühr. Sieben plus fünf ergibt neun plus zwei plus eins.
+
+![Links sehen wir zur Erklärung die privaten Beträge. Rechts steht, was ein öffentlicher Prüfer in unserem vereinfachten Modell verarbeitet. Die Gebühr ist hier sichtbar.](figures/zero-knowledge-proofs-money.png)
+
+Eigentlich hast du den wichtigsten Teil dieser Aufgabe schon bei der Abrechnung für die Schutzbrille gelöst. Du kannst Gleichungen über verborgene Werte prüfen. Auch die Grenzen der Werte müssen stimmen. Für die Mitgliedschaft in der Menge bereits ausgegebener Guthabenzettel kennst du den Merkle-Pfad. Für das einmalige Verwenden jedes alten Zettels kennst du eine öffentliche Marke.
+
+Diesmal gehört die Marke zum verbrauchten Zettel. Hätte jede Person nur eine einzige Marke für alle Zahlungen, dürfte man in seinem Leben genau einmal etwas kaufen. Die Frage „Was darf nur einmal passieren?“ hat die Form der Daten verändert.
+
+Für die neu entstandenen Guthaben können öffentliche Festlegungen im Kassenbuch stehen. Die Empfänger müssen zusätzlich erfahren, welcher Wert ihnen gehört und welche Daten sie später zum Ausgeben brauchen. Hier hat Verschlüsselung eine eigene Aufgabe. Sie bringt eine private Nachricht zum vorgesehenen Empfänger. Der Beweis überzeugt die prüfenden Rechner von der Einhaltung der Regeln. Beides kann in derselben Transaktion stattfinden.
+
+Ein reales Beispiel sind vollständig abgeschirmte Zahlungen in Zcash. Die [Projektbeschreibung](https://zcash.readthedocs.io/en/master/rtd_pages/basics.html) unterscheidet mehrere Arten von Transfers. Bei einer vollständig abgeschirmten Zahlung bleiben unter anderem Absender, Empfänger und Zahlungsbetrag verborgen. Dass eine Transaktion stattgefunden hat und welche Gebühr gezahlt wurde, bleibt sichtbar. Unsere kleinen Guthabenzettel erklären die Rollen. Sie bilden kein vollständiges Transaktionsformat ab.
+
+## Tausend Buchungen und eine neue Wurzel
+
+Jetzt nehmen wir den Wunsch nach Vertraulichkeit aus der Aufgabe heraus. Sämtliche Beteiligten dürfen sehen, wer wie viel gebucht hat. Das Problem ist die schiere Menge der Arbeit. Warum sollten viele Rechner dieselben tausend Buchungen jeweils vollständig nachrechnen?
+
+Denk dir wieder einen Baum. Auf den Blättern stehen jetzt Kontostände und weitere Zustandsdaten. Die Wurzel vor dem Stapel heißt Alt. Ein Rechner führt alle Buchungen nach den vereinbarten Regeln aus. Am Ende steht die Wurzel Neu.
+
+Ich könnte dir einfach Neu hinschreiben. Dann müsstest du mir glauben, dass ich die richtigen Buchungen in der richtigen Reihenfolge auf dem richtigen Ausgangszustand ausgeführt habe. Ein Gültigkeitsnachweis, auf Englisch *Validity Proof*, soll genau diesen Übergang belegbar machen.
+
+![Das ausführende System verarbeitet den Stapel. Das prüfende System kontrolliert den Übergang vom bekannten Ausgangszustand zum vorgeschlagenen Ergebnis. Die Daten für eine spätere Rekonstruktion haben einen eigenen Weg.](figures/zero-knowledge-proofs-rollup.png)
+
+Bei einem ZK-Rollup auf Ethereum werden viele Vorgänge außerhalb der Basisschicht verarbeitet. Ein Vertrag auf der Basisschicht prüft einen Nachweis über das Ergebnis und die zugehörigen öffentlichen Daten. Wenn du dazu die [Beschreibung der Rollups](https://ethereum.org/developers/docs/scaling/zk-rollups/) liest, wirst du viel über den Zustand, die Veröffentlichung von Daten und die Kosten der Prüfung finden.
+
+Daran kannst du eine verbreitete Fehlannahme korrigieren. Aus „ZK“ im Namen eines Rollups kannst du nicht ablesen, dass deine Überweisungen für andere unsichtbar sind. Das Produkt kann den größten Teil seines Nutzens daraus beziehen, dass sich eine große Berechnung mit vergleichsweise wenig Aufwand kontrollieren lässt.
+
+## Du weißt, dass das Ergebnis stimmt. Wo sind die Daten?
+
+Der Betreiber der Werkstatt führt ab jetzt ein tadellos geprüftes Kassenbuch. Nach jedem Arbeitstag bekommst du die neue Wurzel und einen akzeptierten Beweis. Am Freitag zieht er den Stecker. Am Montag sollst du mit einem neuen Rechner den Betrieb weiterführen.
+
+Kannst du aus dem Fingerabdruck der letzten Tabelle alle Kontostände zurückholen? Gerade diese Aufgabe war für die Wurzel nie vorgesehen. Du brauchst die Tabelle oder genügend Daten, um sie aus einem bekannten früheren Zustand zu rekonstruieren.
+
+Darum ist *Datenverfügbarkeit* eine eigenständige Frage. Bei einem Rollup werden die zum Rekonstruieren benötigten Daten nach den Regeln des Systems auf der Basisschicht verfügbar gemacht. Andere Konstruktionen verlagern diese Aufgabe. Für einen Benutzer kann der Unterschied entscheidend werden, wenn der gewohnte Betreiber ausfällt.
+
+Zu der Frage „Ist das Ergebnis korrekt?“ gesellen sich also zwei weitere. Kann jemand später weiterarbeiten? Und konnte ich meinen Vorgang überhaupt einreichen? Ein korrekt bewiesener Stapel kann auf eine bestimmte Buchung noch immer verzichten, sofern die Regeln ihre Aufnahme nicht verlangen.
+
+## Ein vertraulicher Bericht aus einer fremden Cloud
+
+Zurück in ein gewöhnliches Softwareprojekt. Ein Lieferant behauptet, 97 Prozent seiner Anfragen im vereinbarten Zeitfenster beantwortet zu haben. Er darf dir wegen anderer Kunden keine vollständigen Protokolle zeigen. Könnte er bloß die korrekte Berechnung beweisen?
+
+Sehr gut sogar, wenn ihr euch darüber einig seid, welche Ereignisse zur Grundgesamtheit gehören, wie die Zeit gemessen wird und wie die Daten vor der Auswertung festgelegt werden. Wenn der Lieferant selbst auswählen darf, welche Zeilen er ins Programm gibt, bekommt ihr möglicherweise den mathematisch einwandfreien Nachweis über seine schönsten 100 Anfragen.
+
+Eine nützlichere Vereinbarung könnte darin bestehen, die eingehenden Aufträge bei ihrer Entstehung fortlaufend von einer gemeinsam akzeptierten Stelle bestätigen zu lassen. Dann bezieht die Auswertung genau diese festgehaltene Menge ein. Ob die Einrichtung dieses Verfahrens den Nutzen rechtfertigt, hängt von der Zusammenarbeit und dem Wert der Daten ab.
+
+Auf einmal ist dieselbe Frage zurück, die der Kassenprüfer am Anfang gestellt hat. Woher wissen wir, dass diese Dinge wirklich passiert sind? Der Beweis hat die Rechnung sehr weit gebracht. An der Grenze zwischen der Welt und den Daten steht immer noch jemand mit einem Lieferschein.
+
+# Die zweite grüne Zeile | Von der gültigen Aussage zur richtigen Entscheidung
+
+Der Export ist fertig. Du erwartest eine Tabelle mit Wochentagen. Stattdessen hat Mira zwei Dateien bekommen. In der ersten stehen alle erfolgreich geprüften Nachrichten. In der zweiten steht die Zahl der gezählten Stimmen pro Option. Samstag hat mit einer Stimme Vorsprung gewonnen.
+
+Jetzt ist die Frage nach den zwei Ausdrucken keine hübsche Fingerübung mehr. Wurde ein Samstag zu viel gebucht, habt ihr ein Unentschieden. Wie würdest du vorgehen, wenn niemand die Stimmzettel nachträglich einer Person zuordnen soll?
+
+## Ein Ablauf in Zeitlupe
+
+Du bittest um den Ablauf des Speicherns. Die Entwickler haben ihre Arbeit vernünftig aufgeteilt. Erst wird der kryptografische Nachweis geprüft. Dann sieht die Anwendung nach, ob die Marke bereits verwendet wurde. Wenn die Marke frei ist, speichert sie den Stimmzettel und vermerkt die Marke als verbraucht.
+
+Im Test hat jemand dieselbe Entscheidung zweimal nacheinander eingereicht. Der erste Versuch wurde angenommen, der zweite abgelehnt. Der Test ist grün.
+
+Nimm zwei leere Blätter. Auf das linke schreibst du „Anfrage Nord“, auf das rechte „Anfrage Süd“. Beide tragen K4F. Arbeite die beiden Blätter gleichzeitig von oben nach unten ab. Der gemeinsame Speicher ist am Anfang leer.
+
+![Zwei Anfragen an verschiedene Server. Beide lesen den gleichen alten Zustand. Im gezeigten fehlerhaften Entwurf können beide Stimmen gespeichert werden, bevor die gemeinsame Marke ihre Wirkung entfaltet.](figures/zero-knowledge-proofs-race.png)
+
+Jetzt weißt du, wie zwei fehlerfrei geprüfte Beweise zu einem falschen Ergebnis führen könnten. Du weißt aber noch nicht, ob es passiert ist. In einer Untersuchung ist die Unterscheidung zwischen einem möglichen Ablauf und dem tatsächlich beobachteten Ablauf Gold wert.
+
+Du bittest Mira um die beiden endgültigen Buchungsergebnisse. Es genügen die technischen Vorgangskennungen. Ein Name wird dafür nicht gebraucht.
+
+## Die Zeile, auf die es ankommt
+
+Das Protokoll aus der Werkstatt ist erfreulich unspektakulär. Der erste Vorgang hat bei der Speicherung die Marke für diese Abstimmung eingetragen. Beim zweiten Vorgang hat die Datenbank gemeldet, dass die Kombination aus Abstimmung und Marke bereits existiert. Für ihn wurde keine weitere Stimme gespeichert.
+
+Der entscheidende Unterschied zur Zeichnung besteht in einer gemeinsamen, unteilbaren Entscheidung. In der Werkstatt trägt jeder angenommene Stimmzettel selbst die Marke. Auf dem Paar aus Anlass und vollständiger Marke liegt eine Eindeutigkeitsbedingung. Die Stimmenzahl wird aus den dauerhaft eingetragenen Zeilen gebildet.
+
+Vereinfacht kann das für eine zentrale relationale Datenbank so aussehen. Vor dieser Stelle hat der Dienst bereits die erwartete Abstimmung, die freigegebene Liste, die erlaubte Option und den dazugehörigen Beweis kontrolliert. Alle drei gespeicherten Werte sind Pflichtfelder.
+
+~~~
+INSERT INTO ballots (scope, nullifier, choice)
+VALUES ($1, $2, $3)
+ON CONFLICT (scope, nullifier) DO NOTHING
+RETURNING choice;
+~~~
+
+Diese Schreibweise orientiert sich an [PostgreSQL](https://www.postgresql.org/docs/current/sql-insert.html). Sie setzt den passenden eindeutigen Index voraus. Die erfolgreiche Einfügung liefert eine Zeile zurück. Trifft die Anfrage auf die schon vorhandene Kombination und wird deshalb übersprungen, kommt keine neue Zeile zurück. Für die Zählung braucht ihr einen erfolgreich abgeschlossenen Speichervorgang. Ein vorab versandtes „alles gut“ wäre zu früh.
+
+Wenn ein Dienst seine Zähler in einem getrennten System pflegt, muss er für dieselbe Eigenschaft zusätzliche Arbeit leisten. Unser Vereinsmodell kann sich diese zweite Wahrheit sparen. Es zählt die angenommenen Zeilen.
+
+Für das fragliche Paar findet ihr genau eine solche Zeile. Die zweite grüne Anzeige war korrekt. Sie beantwortete nur eine frühere Frage. Wegen dieser beiden Einreichungen muss das Ergebnis nicht korrigiert werden. Ob die gesamte Abstimmung fair und vollständig war, ist damit noch nicht untersucht.
+
+## Ein zweites Experiment
+
+Öffne im Beweislabor „Werkstatt“. Du startest mit einem leeren Speicher. Der Testzugang heißt Ada, die Abstimmung Winter. Wähle Samstag und reiche eine Nachricht ein. Wiederhole denselben Vorgang. In der Liste rechts haben jetzt zwei Nachweise die Prüfung bestanden. Der Zähler für Samstag steht noch immer auf eins.
+
+Wechsle nur die Wahl auf Sonntag. Was würdest du als Mitglied erwarten, wenn du deine Meinung geändert hast? Unser Verein hat entschieden, dass die erste angenommene Wahl gilt. Die neue Nachricht ist prüfbar, ihre Marke ist verbraucht. Wollte der Verein nachträgliche Änderungen erlauben, müsste er zum Beispiel festlegen, wie man die letzte gültige Fassung ermittelt. Das wäre eine andere Regel für den Umgang mit derselben Wiedererkennbarkeit.
+
+Wechsle im Labor den Anlass auf Sommer. Ada bekommt dort eine andere Marke und kann wieder teilnehmen. Wechsle zurück auf Winter und verwende den zweiten Zugang. Jetzt kann eine weitere Stimme hinzukommen. Probiere schließlich die alte Liste. Ein Nachweis kann zur früheren Fassung passen, obwohl der Dienst sie für die laufende Entscheidung nicht akzeptiert.
+
+Die Namen links sind eine Bedienhilfe für dich. Die Prüfseite rechts bekommt im Modell nur öffentliche Werte. Das Labor simuliert die Prüfergebnisse mit Beispieldaten, damit du dich auf die fachliche Entscheidung konzentrieren kannst. Es ist kein Abstimmungsdienst und verarbeitet keine echten Schlüssel.
+
+## Der Test, den Mira noch nicht bestellt hat
+
+Legt für ein Mitglied nach einem verlorenen Telefon eine neue Kennung an. Was geschieht mit der alten Berechtigung und mit einer Stimme, die vor dem Verlust abgegeben wurde?
+
+Ein neues Geheimnis liefert beim gleichen Anlass im Allgemeinen eine andere Marke. Sind beide Kennungen für diese Abstimmung zugelassen, kann die Eindeutigkeitsbedingung ihren Job tadellos erledigen und dennoch zwei Stimmen für denselben Menschen akzeptieren. Sperrt ihr die alte Kennung, ist eine bereits angenommene anonyme Stimme nicht automatisch als seine erkennbar. Dass ihr diese Zuordnung nicht herstellen könnt, war gerade ein Teil eures Versprechens.
+
+Hier muss der Verein eine Regel wählen. Er könnte die Liste zum Stichtag einfrieren und neu ausgegebene Zugänge erst für die nächste Abstimmung zulassen. Das vereinfacht die Prüfung, kann aber einem Mitglied nach einem Geräteverlust die Teilnahme unmöglich machen. Alternativ braucht ihr ein Verfahren zur Wiederherstellung derselben Berechtigung und eine klare Entscheidung darüber, wer diese Wiederherstellung kontrolliert.
+
+Erst nach dieser Diskussion würde ich aus der Anforderung „ein Mensch, eine Stimme“ einen testbaren technischen Satz machen.
+
+> Für diese Abstimmung zählen wir höchstens einen Eintrag je zugelassener Kennmarke. Wie viele gültige Zugänge ein Mensch erhält, entscheidet das Aufnahmeverfahren.
+
+Dieser Satz ist weniger elegant als der auf der Einladung. Dafür wissen jetzt zwei verschiedene Teams, welchen Teil sie verantworten.
+
+## Wie anonym sind 312 Menschen?
+
+Die drei Vorstandsmitglieder öffnen die Auswertung. Für die Presse möchte jemand die Ergebnisse zusätzlich nach Arbeitsgruppe anzeigen. Eine der Gruppen hat genau ein Mitglied. Das Ergebnis lautet ein Samstag, null Sonntage.
+
+Du könntest den gesamten kryptografischen Teil austauschen und würdest am Ergebnis für dieses Mitglied nichts ändern. Der öffentliche Bericht beantwortet die Frage, die ihr eigentlich offenlassen wolltet. Das ist der Acht-Euro-Einkauf in einer etwas unangenehmeren Form.
+
+Manchmal genügt es bereits, Zeitstempel zweier Systeme nebeneinanderzulegen. Wenn die App beim Öffnen eine persönliche Anmeldung verlangt und zwei Sekunden später genau eine anonyme Meldung eintrifft, kann die Kombination beider Protokolle eine Zuordnung nahelegen. Ob sie verlässlich ist, hängt von den Umständen ab. Eine pauschale Zusage der Anonymität lässt sich aus einem Zero-Knowledge-Beweis allein jedenfalls nicht ableiten.
+
+Wenn die Nutzer außerdem nachweisen können, welche Option sie gewählt haben, kann das bei einer Wahl ein weiteres Problem sein. Jemand könnte sie unter Druck setzen, diesen Nachweis vorzuzeigen. Wahlgeheimnis, Schutz vor Zwang, Nachprüfbarkeit der Auszählung und Verfügbarkeit verdienen eine eigene Untersuchung. Für eine verbindliche öffentliche Wahl wäre unser Lehrbeispiel keine ausreichende Grundlage.
+
+## Würdest du es wirklich bauen?
+
+Wenn sich die Werkstatt einmal im Jahr trifft, 40 Leute vor Ort sind und alle mit einer Papierurne zufrieden sind, würde ich mit einer Papierurne anfangen. Sie löst mehrere unserer schwierigsten Probleme durch die räumliche Trennung von Eingang und Stimmabgabe. Ihr Preis ist, dass jemand anwesend sein muss.
+
+Sollen Mitglieder aus verschiedenen Städten teilnehmen, lohnt eine zweite Überlegung. Könnte eine vertraute Stelle einmal verwendbare, zufällig gemischte Codes ausgeben? Welche Zuordnung müsste sie dabei aufbewahren? Wer könnte die Ausgabe beobachten? Wenn das Vertrauen in diese Stelle für den Verein akzeptabel ist, kann auch das eine gute Lösung sein.
+
+Ein Zero-Knowledge-Verfahren wird besonders interessant, wenn der Prüfer eine präzise Eigenschaft selbst kontrollieren soll, die Daten dafür privat bleiben müssen und die Beteiligten der Stelle, die beides zusammen sehen würde, diese Macht gar nicht erst geben möchten. Dann ist der zusätzliche Aufwand einer sorgfältig entworfenen Berechnung, einer passenden Ausgabe von Berechtigungen und einer unabhängigen Prüfung vielleicht genau das, wofür ihr bezahlen wollt.
+
+![Drei Fragen für den Entwurf. Die Beispiele rechts nennen jeweils eine mögliche Umsetzung. Eine Anwendung kann mehrere Zeilen zugleich brauchen.](figures/zero-knowledge-proofs-decision.png)
+
+Ich würde zum nächsten Gespräch mit einem Anbieter ein Blatt Papier mitbringen. Oben schreibe ich in einem Satz auf, was ein erfolgreicher Nachweis bedeutet. Links darunter steht alles, was der Anbieter dafür öffentlich sehen darf. Rechts steht, was auf dem Gerät bleiben soll. Unter das Blatt zeichne ich eine letzte Zeile für die Entscheidung, die unsere eigene Anwendung nach der Prüfung treffen muss.
+
+Dann ändere ich eine einzige Sache. Eine Person reicht dieselbe Nachricht ein zweites Mal ein. Ein Ausweis ist abgelaufen. Eine Abrechnung verwendet einen anderen Tarif. Ein Bericht lässt einen Tag aus. Wer kann den Unterschied erkennen, auf welcher Grundlage und wann?
+
+Wenn du diese Frage beantworten kannst, hast du den für eine Architekturentscheidung wichtigsten Teil von Zero Knowledge verstanden. Die Quellen sind im Text verlinkt. Im Begleitmaterial findest du sie nach Kapiteln geordnet, zusammen mit den Rechenproben.
+
+Mira lässt die Anzeige im Dashboard ändern. Dort stehen jetzt zwei Zeilen. „Nachweis gültig“ und „Stimme gezählt“. Die erste ist bei beiden Nachrichten grün. Die zweite nur bei einer.
