@@ -9,6 +9,13 @@ Start with the [library catalog](README.md). Read only the files needed for the 
 | Add a book | The catalog and the language and layout rules below | Include the finished PDF, editable materials and catalog entry |
 | Review an edition | The PDF and its corresponding materials | Verify the content, page references, links and notices |
 
+## Community Editions and shop links
+
+- Maintain this repository as a library of complete, free Community Editions. Keep the PDF, editable source, references and available companions accessible without a purchase
+- For a new title, add the direct reading link to the library table. Preserve existing free URLs when a commercial edition appears
+- Use the [shop section](README.md#shop) for live offers only. Verify each product URL, title, language and format. Describe the actual differences and link back to the free PDF. Replace the empty state when the first offer goes live
+- Keep the shop free of placeholders, unconfirmed dates, guessed prices and links to private drafts. Never publish internal sales materials here
+
 ## Language and layout
 
 - Keep all Markdown, paths, filenames, code, comments, commit messages and tool instructions in English. Use lowercase English slugs separated by hyphens

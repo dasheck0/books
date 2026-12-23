@@ -16,3 +16,6 @@ __pycache__/
 /.codex/skills
 /book-skills/
 /publishing/
+
+# Private commercial edition layout
+/editions/

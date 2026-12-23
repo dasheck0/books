@@ -1,19 +1,23 @@
-# Books
+# Books · Community Editions
 
 > [!CAUTION]
 > **AI-generated books · Verify before citing**
 >
-> I created these books with AI solely for my own reading and self-study. They may contain factual errors, omissions, outdated information or fabricated references. A listed source may not support the claim attributed to it.
+> I created these Community Editions with AI for my own reading and self-study. They may contain factual errors, omissions, outdated information or fabricated references. A listed source may not support the claim attributed to it.
 >
 > **Do not rely on these books as authoritative sources.** Check each claim, quotation, calculation and reference against the original publication. Cite the original source whenever possible.
 >
 > **No warranty or liability.** I make no guarantee of accuracy, completeness or fitness for any purpose. To the fullest extent permitted by applicable law, I accept no liability for losses or damages arising from using, relying on, quoting, citing or redistributing this material. Nothing here excludes or limits liability that cannot lawfully be excluded or limited.
 
-A public library of standalone, case-based books. Pick any title and start reading. Each book introduces the concepts needed to follow its case.
+## Read a Community Edition
+
+Every book here is free to read in full. Start with a question, follow one case through the chapters and try the examples yourself. Each title stands on its own. The PDFs, editable manuscripts and chapter sources are available below, along with interactive labs where they help explain the subject.
+
+[Choose a book](#library) · [Run a lab](#running-the-companions) · [Shop](#shop) · [Reuse and licensing](#license)
 
 ## Library
 
-| Topic | Title | Language | Files |
+| Topic | Title | Language | Community Edition |
 | --- | --- | --- | --- |
 | [AI agents](ai-agents/) | [How AI Agents Work](ai-agents/how-ai-agents-work/) | German (`de`) | [Read the PDF · 74 pages](ai-agents/how-ai-agents-work/de/how-ai-agents-work.pdf) · [Manuscript](ai-agents/how-ai-agents-work/de/materials/how-ai-agents-work.txt) · [Sources](ai-agents/how-ai-agents-work/de/materials/how-ai-agents-work-sources.md) |
 | [Game development](game-development/) | [How 2D Worlds Take Shape](game-development/how-2d-worlds-take-shape/) | German (`de`) | [Read the PDF · 63 pages](game-development/how-2d-worlds-take-shape/de/procedural-2d-terrain.pdf) · [Offline Phaser lab](game-development/how-2d-worlds-take-shape/de/procedural-2d-terrain-lab.html) · [Manuscript](game-development/how-2d-worlds-take-shape/de/materials/procedural-2d-terrain.txt) · [Sources and checks](game-development/how-2d-worlds-take-shape/de/materials/procedural-2d-terrain-sources.md) |
@@ -28,6 +32,14 @@ In **How Zero-Knowledge Proofs Work**, two receipts show valid proofs. Can both 
 
 In **Knowledge Graphs for Coding Agents**, a pickup code loses its leading zero on a printed receipt. Trace the affected readers, compare project decisions and share one rule across two projects. The offline explorer runs in a browser. The [TypeScript lab](software-engineering/knowledge-graphs-for-coding-agents/de/knowledge-graphs-lab/README.md) adds SQLite, a local MCP tool, OpenCode setup and a Paseo walkthrough in chapter 13.
 
+## Shop
+
+Some titles may also appear as paid paperback or e-book editions. A print layout, a reflowable reading experience or an additional worked case can make a different edition useful. The complete Community Edition will stay available here for free.
+
+No paid editions are listed yet. When a title goes on sale, this section will link to the shop and describe the formats and extra material available for that title.
+
+<!-- Add the verified storefront link here when live. List each published title with its language, format, actual differences, direct purchase link and free PDF. Remove the empty state with the first listing. -->
+
 ## Reading indexes and sources
 
 The contents and PDF bookmarks link to the reading index and the sources grouped by chapter. Select a passage to jump to its heading. Select a source title to open the original work or a labeled example. The reader notice and MIT License always come last.
@@ -41,7 +53,9 @@ The contents and PDF bookmarks link to the reading index and the sources grouped
 
 ## License
 
-The [MIT License](LICENSE) applies to all original material in this repository, including books, manuscripts, illustrations, documentation, instructions and code, to the extent that I hold the relevant rights. The license term “Software” includes these materials. Personal study describes why I created the books and places no additional restriction on reuse.
+The [MIT License](LICENSE) applies to all original Community Edition material in this repository, including books, manuscripts, illustrations, documentation, instructions and code, to the extent that I hold the relevant rights. The license term “Software” includes these materials. Personal study describes why I created the books and places no additional restriction on reuse.
+
+For a separate paid edition, check the notice included with that edition. The rights granted here for the Community Edition remain available.
 
 Keep the copyright and permission notices with copies or substantial portions. Third-party works, including quotations, referenced publications and embedded fonts, remain subject to their own terms.
 
